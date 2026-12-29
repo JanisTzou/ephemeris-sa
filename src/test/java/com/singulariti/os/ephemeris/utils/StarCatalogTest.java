@@ -22,6 +22,7 @@ import org.junit.Test;
 import org.junit.rules.ExpectedException;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 public class StarCatalogTest {
 
@@ -61,17 +62,24 @@ public class StarCatalogTest {
 
     @Test
     public void byIdAndConstellationRejectsNoMatchUsingSingletonCollectorContract() {
-        thrown.expect(IllegalStateException.class);
-        thrown.expectMessage("More than 1 item found");
+        thrown.expect(IllegalArgumentException.class);
+        thrown.expectMessage("No match");
 
         StarCatalog.byIdAndConstellation("zzz", "UMI");
     }
 
     @Test
     public void byNameRejectsAmbiguousMatchUsingSingletonCollectorContract() {
-        thrown.expect(IllegalStateException.class);
-        thrown.expectMessage("More than 1 item found");
+        thrown.expect(IllegalArgumentException.class);
+        thrown.expectMessage("Multiple matches");
 
         StarCatalog.byName("Albireo");
+    }
+
+    @Test
+    public void nullLookupArgumentsAreRejected() {
+        assertThrows(NullPointerException.class, () -> StarCatalog.byName(null));
+        assertThrows(NullPointerException.class, () -> StarCatalog.byIdAndConstellation(null, "UMI"));
+        assertThrows(NullPointerException.class, () -> StarCatalog.byIdAndConstellation("a", null));
     }
 }

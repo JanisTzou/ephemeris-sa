@@ -19,8 +19,9 @@ package com.singulariti.os.ephemeris.utils;
 import com.singulariti.os.ephemeris.domain.Star;
 import static com.singulariti.os.ephemeris.utils.CollectionUtils.singletonCollector;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
-import java.util.Optional;
+import java.util.Objects;
 
 /**
  *
@@ -31,7 +32,7 @@ public class StarCatalog {
     private static final List<Star> STARS;
 
     static {
-        STARS = new ArrayList<Star>() {
+        STARS = Collections.unmodifiableList(new ArrayList<Star>() {
             {
                 add(new Star("a", "AND", "Alpheratz", "00:08:23", "+29:05:00", "207", "SD", "B8"));
                 add(new Star("b", "AND", "Mirach", "01:09:44", "+35:37:00", "206", "SD", "M0"));
@@ -143,7 +144,7 @@ public class StarCatalog {
                 add(new Star("a", "VIR", "Spica", "13:25:11", "-11:09:00", "097", "SS", "B1"));
                 add(new Star("b", "VIR", "Zawijah", "11:50:42", "+01:46:00", "361", "SS", "F8"));
             }
-        };
+        });
     }
 
     private StarCatalog() {
@@ -154,10 +155,13 @@ public class StarCatalog {
     }
 
     public static Star byIdAndConstellation(String id, String constellation) {
+        Objects.requireNonNull(id, "id");
+        Objects.requireNonNull(constellation, "constellation");
         return STARS.stream().filter(star -> (star.getConstellation().equalsIgnoreCase(constellation) && star.getId().equalsIgnoreCase(id))).collect(singletonCollector());
     }
 
     public static Star byName(String name) {
+        Objects.requireNonNull(name, "name");
         return STARS.stream().filter(star -> (star.getTraditionalName().equalsIgnoreCase(name))).collect(singletonCollector());
     }
 

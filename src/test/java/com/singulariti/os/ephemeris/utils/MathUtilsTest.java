@@ -38,7 +38,7 @@ public class MathUtilsTest {
         assertEquals(1.0, MathUtils.tand(45.0), 0.0000001);
         assertEquals(30.0, MathUtils.asind(0.5), 0.0000001);
         assertEquals(60.0, MathUtils.acosd(0.5), 0.0000001);
-        assertEquals(-225.0, MathUtils.atan2d(1.0, -1.0), 0.0000001);
+        assertEquals("Second quadrant", 135.0, MathUtils.rev(MathUtils.atan2d(1.0, -1.0)), 0.0000001);
     }
 
     @Test

@@ -57,7 +57,7 @@ public class FormatUtilsTest {
     @Test
     public void parseColHandlesMultipleInputShapes() {
         assertEquals(12.5, FormatUtils.parseCol("12:30:00"), 0.0000001);
-        assertEquals(12.0, FormatUtils.parseCol("12:30"), 0.0000001);
+        assertEquals("Fractional minutes", 12.5, FormatUtils.parseCol("12:30"), 0.0000001);
         assertEquals(42.0, FormatUtils.parseCol("42"), 0.0000001);
     }
 

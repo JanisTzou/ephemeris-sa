@@ -19,6 +19,7 @@ package com.singulariti.os.ephemeris;
 import com.singulariti.os.ephemeris.domain.Observatory;
 import com.singulariti.os.ephemeris.domain.Star;
 import com.singulariti.os.ephemeris.domain.StarPosition;
+import com.singulariti.os.ephemeris.utils.DateTimeUtils;
 import com.singulariti.os.ephemeris.utils.FormatUtils;
 import com.singulariti.os.ephemeris.utils.MathUtils;
 import java.time.ZonedDateTime;
@@ -61,9 +62,10 @@ public class StarPositionCalculator {
         int mgn = Integer.valueOf(star.getMg());
         double rac = FormatUtils.parseCol(ra);
         double dec = FormatUtils.parseCol(de);
-        double[] altaz = MathUtils.radtoaa(rac, dec, obs);
-        String azimuth = FormatUtils.anglestring(altaz[1], true);
-        String altitude = FormatUtils.anglestring(altaz[0], false);
+        MathUtils.Horizontal h = MathUtils.horizontal((DateTimeUtils.local_sidereal(obs) - rac) * 15,
+                dec, obs.getLatitude());
+        String azimuth = h.azimuthDegrees.isPresent() ? FormatUtils.anglestring(h.azimuthDegrees.getAsDouble(), true) : null;
+        String altitude = FormatUtils.anglestring(h.altitudeDegrees, false);
 
         StarPosition eph = new StarPosition();
         eph.setSiteName(siteName);

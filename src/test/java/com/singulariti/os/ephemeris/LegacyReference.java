@@ -33,17 +33,17 @@ final class LegacyReference {
             case "ALT":
             case "AZ":
             case "AZ_ABSENT":
-                Observatory location = observer(new String[]{"test", parts[2], "0"}, Instant.EPOCH, ZoneOffset.UTC);
-                double ra = DateTimeUtils.local_sidereal(location) - parseDouble(parts[0]) / 15;
-                return MathUtils.radtoaa(ra, parseDouble(parts[1]), location)[quantity.equals("ALT") ? 0 : 1];
+                MathUtils.Horizontal h = MathUtils.horizontal(parseDouble(parts[0]), parseDouble(parts[1]),
+                        parseDouble(parts[2]));
+                if (quantity.equals("ALT")) return h.altitudeDegrees;
+                return h.azimuthDegrees.isPresent() ? h.azimuthDegrees.getAsDouble() : null;
             default:
-                Observatory obs = observer(sites.get("prague"), Instant.parse(input), ZoneOffset.UTC);
-                SunPositionCalculator sun = new SunPositionCalculator();
+                SkyFrame frame = new SkyFrame(Instant.parse(input));
                 switch (quantity) {
-                    case "EOT": return sun.EoT(obs, PlanetCatalog.byName("Earth"));
-                    case "dpsi": return sun.nutation(obs).get(0) / 3600;
-                    case "deps": return sun.nutation(obs).get(1) / 3600;
-                    case "obliquity": return sun.obl_eql(obs) - sun.nutation(obs).get(1) / 3600;
+                    case "EOT": return SunPositionCalculator.equationOfTimeMinutes(frame);
+                    case "dpsi": return frame.nutationLongitude;
+                    case "deps": return frame.nutationObliquity;
+                    case "obliquity": return frame.meanObliquity;
                     default: throw new AssertionError("Unknown control " + quantity);
                 }
         }
@@ -65,30 +65,34 @@ final class LegacyReference {
     }
 
     static Position position(String body, String[] site, Instant t, ZoneId zone) {
-        Observatory obs = observer(site, t, zone);
-        if (body.equals("Moon")) {
-            List<Double> p = MoonPositionCalculator.moonpos(obs);
-            double phase = Math.min(p.get(5), 360 - p.get(5));
-            return new Position(p.get(0), p.get(1), p.get(3), p.get(4), p.get(2),
-                    phase, 50 * (1 + MathUtils.cosd(phase)));
-        }
-        double ra, dec;
-        Double distance = null;
+        Location location = new Location(parseDouble(site[1]), parseDouble(site[2]), zone);
+        double ra, dec, sidereal;
+        Double distance = null, phase = null, illumination = null;
         if (body.startsWith("star-")) {
             Star s = star(body);
             ra = FormatUtils.parseCol(s.getRa());
             dec = FormatUtils.parseCol(s.getDe());
+            sidereal = DateTimeUtils.localMeanSiderealHours(t, location.getLongitudeDegrees());
         } else {
-            Coord3D earth = PlanetPositionCalculator.helios(PlanetCatalog.byName("Earth"), obs);
-            Coord3D target = body.equals("Sun") ? new Coord3D(0, 0, 0)
-                    : PlanetPositionCalculator.helios(PlanetCatalog.byName(body), obs);
-            List<Double> p = PlanetPositionCalculator.radecr(target, earth, obs);
-            ra = p.get(0);
-            dec = p.get(1);
-            distance = p.get(2);
+            SkyFrame frame = new SkyFrame(t);
+            Equatorial coordinates;
+            if (body.equals("Moon")) {
+                coordinates = MoonPositionCalculator.moonpos(frame);
+                phase = MoonPositionCalculator.phaseDegrees(coordinates, SunPositionCalculator.coordinates(frame));
+                illumination = MoonPositionCalculator.illuminationPercent(phase);
+            } else if (body.equals("Sun")) {
+                coordinates = SunPositionCalculator.coordinates(frame);
+            } else {
+                coordinates = PlanetPositionCalculator.coordinates(PlanetCatalog.byName(body), frame);
+            }
+            ra = coordinates.raHours;
+            dec = coordinates.decDegrees;
+            distance = coordinates.distance;
+            sidereal = frame.apparentSiderealHours(location.getLongitudeDegrees());
         }
-        double[] horizon = MathUtils.radtoaa(ra, dec, obs);
-        return new Position(ra, dec, horizon[0], horizon[1], distance, null, null);
+        MathUtils.Horizontal h = MathUtils.horizontal((sidereal - ra) * 15, dec, location.getLatitudeDegrees());
+        Double azimuth = h.azimuthDegrees.isPresent() ? h.azimuthDegrees.getAsDouble() : null;
+        return new Position(ra, dec, h.altitudeDegrees, azimuth, distance, phase, illumination);
     }
 
     static Day day(String body, String[] site, LocalDate date) {

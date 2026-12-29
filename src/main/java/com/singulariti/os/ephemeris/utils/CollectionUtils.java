@@ -30,7 +30,7 @@ public class CollectionUtils {
                 Collectors.toList(),
                 list -> {
                     if (list.size() != 1) {
-                        throw new IllegalStateException("More than 1 item found");
+                        throw new IllegalArgumentException(list.isEmpty() ? "No match" : "Multiple matches");
                     }
                     return list.get(0);
                 }

@@ -22,6 +22,7 @@ import org.junit.Test;
 import org.junit.rules.ExpectedException;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertThrows;
 
 public class PlanetCatalogTest {
 
@@ -33,13 +34,7 @@ public class PlanetCatalogTest {
         Planet planet = PlanetCatalog.byName("Jupiter");
 
         assertEquals("Jupiter", planet.getName());
-        assertEquals(4, planet.getL().size());
-        assertEquals(4, planet.getA().size());
-        assertEquals(4, planet.getE().size());
-        assertEquals(4, planet.getI().size());
-        assertEquals(4, planet.getN().size());
-        assertEquals(4, planet.getP().size());
-        assertEquals(5.202603191, planet.getA(0), 0.0);
+        assertEquals("Catalog identity", Planet.JUPITER, planet);
     }
 
     @Test
@@ -49,9 +44,14 @@ public class PlanetCatalogTest {
 
     @Test
     public void byNameRejectsNoMatchUsingSingletonCollectorContract() {
-        thrown.expect(IllegalStateException.class);
-        thrown.expectMessage("More than 1 item found");
+        thrown.expect(IllegalArgumentException.class);
+        thrown.expectMessage("No match");
 
         PlanetCatalog.byName("Pluto");
+    }
+
+    @Test
+    public void nullLookupArgumentsAreRejected() {
+        assertThrows(NullPointerException.class, () -> PlanetCatalog.byName(null));
     }
 }

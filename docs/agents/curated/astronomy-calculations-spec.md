@@ -27,6 +27,28 @@ They do not certify a particular implementation.
   [equation of time](https://aa.usno.navy.mil/faq/sun_approx) around zero
   so the RA wrap does not add a day.
 
+## Numerical models
+
+- Planet and solar directions use Kepler orbits with mean elements of date.
+  Mean elements alone omit the large periodic shifts of the outer planets.
+  Apply the semimajor axis and mean longitude terms from
+  [Simon et al. (1994), §§5.9 and 6, Table 6](https://articles.adsabs.harvard.edu/pdf/1994A%26A...282..663S).
+  The Earth orbit approximates the Earth–Moon barycenter. This leaves a
+  small displacement from Earth's center. Do not apply a second J2000
+  precession to elements of date.
+- Use [USNO leap seconds](https://maia.usno.navy.mil/ser7/tai-utc.dat)
+  from 2000 onward, holding the first offset for earlier instants. TT
+  approximates TDB for the series. Use [JPL units](https://ssd.jpl.nasa.gov/astro_par.html)
+  for light travel. Retard planetary positions and apply first-order
+  annual aberration. The short nutation series gives true obliquity
+  and the correction to mean sidereal time.
+- The Moon uses the Meeus longitude, latitude and distance series
+  (first edition, chapter 45), with mean lunar light time. Annual
+  aberration cancels to first order for the geocentric orbit. Use
+  both projected equatorial directions and distances for the phase
+  triangle. Longitude difference alone omits lunar latitude near
+  conjunction and opposition.
+
 ## Civil dates and samples
 
 A date owns every instant that maps to it under the supplied zone rules.

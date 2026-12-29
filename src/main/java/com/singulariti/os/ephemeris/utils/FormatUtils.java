@@ -192,46 +192,13 @@ public class FormatUtils {
         return anglestr;
     }
 
-    /**
-     * parseCol converts deg:min:sec or hr:min:sec to a number
-     *
-     * @param str
-     * @return
-     */
-    public static double parseCol(String str) {
-        double val = 0;
-        boolean colonExists = str.contains(":");
-        if (colonExists) {
-            String[] split = str.split(":");
-            int noSplits = split.length;
-            switch (noSplits) {
-                case 1:
-                    val = Double.valueOf(str);
-                    break;
-                case 2: {
-                    String first = split[0];
-                    String second = split[1];
-                    val = Double.valueOf(first);
-                    val += (int) (Double.valueOf(second) / 60.0);
-                    break;
-                }
-                case 3: {
-                    String first = split[0];
-                    String second = split[1];
-                    String third = split[2];
-                    val = Double.valueOf(first);
-                    val += Double.valueOf(second) / 60.0;
-                    val += Double.valueOf(third) / 3600.0;
-                    break;
-                }
-                default:
-                    break;
-            }
-        } else {
-            val = Integer.parseInt(str);
-        }
-
-        return val;
+    public static double parseCol(String value) {
+        String[] parts = value.split(":", -1);
+        if (parts.length > 3) throw new IllegalArgumentException("Invalid sexagesimal angle");
+        double degrees = Double.parseDouble(parts[0]);
+        double minutes = parts.length > 1 ? Double.parseDouble(parts[1]) : 0;
+        double seconds = parts.length > 2 ? Double.parseDouble(parts[2]) : 0;
+        return Math.copySign(Math.abs(degrees) + minutes / 60 + seconds / 3600, degrees);
     }
 
     public static String sitename(Observatory obs) {

@@ -1,19 +1,16 @@
 id	fields	phase	reason
 Jupiter-casey-2010-03-03	periods	8	no bounds or starting states
-Jupiter-casey-2010-03-03	0.seconds	8	planet timing
 Jupiter-casey-2010-03-04	periods	8	no bounds or starting states
 Jupiter-casey-2010-03-04	splitStatus	8	no split status
-Jupiter-casey-2010-03-04	0.seconds	8	transition day timing
 Jupiter-casey-2010-03-05	periods	8	no bounds or starting states
 Jupiter-casey-2010-03-05	splitStatus	8	no split status
 Jupiter-casey-2010-03-05	0.seconds,1.seconds,2.seconds	8	transition day timing
 Jupiter-casey-2010-03-06	periods	8	no bounds or starting states
 Jupiter-howe-2026-04-04	periods	8	no bounds or starting states
-Jupiter-howe-2026-04-04	0.seconds,1.seconds,2.seconds	8	planet timing
+Jupiter-howe-2026-04-04	0.seconds,1.seconds	8	planet timing
 Jupiter-howe-2026-04-05	periods	8	no bounds or starting states
 Jupiter-howe-2026-04-05	0.seconds,1.seconds,2.seconds	8	transition day timing
 Jupiter-howe-2026-04-06	periods	8	no bounds or starting states
-Jupiter-howe-2026-04-06	0.seconds,1.seconds	8	planet timing
 Jupiter-howe-2026-10-03	periods	8	no bounds or starting states
 Jupiter-howe-2026-10-04	periods	8	no bounds or starting states
 Jupiter-howe-2026-10-04	0.seconds,1.seconds,2.seconds	8	transition day timing
@@ -22,7 +19,6 @@ Jupiter-kathmandu-2026-03-29	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	
 Jupiter-kathmandu-2026-03-29	2.date	8	neighbor date
 Jupiter-kathmandu-2026-03-29	periods	8	no bounds or starting states
 Jupiter-kiritimati-2050-06-21	periods	8	no bounds or starting states
-Jupiter-kiritimati-2050-06-21	0.seconds	8	planet timing
 Jupiter-longyearbyen-2026-12-21	periods	8	no bounds or starting states
 Jupiter-longyearbyen-2026-12-21	0.seconds	8	planet timing
 Jupiter-north-2026-06-21	periods	8	no bounds or starting states
@@ -54,10 +50,8 @@ Jupiter-southcircle-2030-12-21	2.date	8	neighbor date
 Jupiter-southcircle-2030-12-21	periods	8	no bounds or starting states
 Jupiter-sydney-2010-06-21	periods	8	no bounds or starting states
 Mars-apia-2011-12-29	periods	8	no bounds or starting states
-Mars-apia-2011-12-29	2.seconds	8	planet timing
 Mars-apia-2011-12-30	skipped	8	no skipped date
 Mars-apia-2011-12-31	periods	8	no bounds or starting states
-Mars-apia-2011-12-31	2.seconds	8	planet timing
 Mars-casey-2010-03-03	periods	8	no bounds or starting states
 Mars-casey-2010-03-03	0.seconds,1.seconds,2.seconds	8	planet timing
 Mars-casey-2010-03-04	periods	8	no bounds or starting states
@@ -68,6 +62,7 @@ Mars-casey-2010-03-05	splitStatus	8	no split status
 Mars-casey-2010-03-05	count	8	pair count
 Mars-casey-2010-03-05	0.seconds,1.seconds,2.seconds	8	transition day timing
 Mars-casey-2010-03-06	periods	8	no bounds or starting states
+Mars-casey-2010-03-06	2.seconds	8	noon planet approximation
 Mars-casey-2010-03-06	0.seconds,1.seconds	8	planet timing
 Mars-casey-zero-2010-03-04	periods	8	no bounds or starting states
 Mars-casey-zero-2010-03-04	splitStatus	8	no split status
@@ -162,7 +157,6 @@ Mars-santiago-2026-09-06	periods	8	no bounds or starting states
 Mars-santiago-2026-09-07	periods	8	no bounds or starting states
 Mars-singapore-2000-03-20	periods	8	no bounds or starting states
 Mars-south-2026-12-21	periods	8	no bounds or starting states
-Mars-south-2026-12-21	0.seconds	8	planet timing
 Mars-southcircle-2030-12-21	periods	8	no bounds or starting states
 Mars-southcircle-2030-12-21	2.seconds	8	planet timing
 Mars-sydney-2010-06-21	periods	8	no bounds or starting states
@@ -191,11 +185,11 @@ Mercury-howe-2026-04-05	0.seconds,1.seconds,2.seconds	8	transition day timing
 Mercury-howe-2026-04-06	periods	8	no bounds or starting states
 Mercury-howe-2026-04-06	0.seconds	8	planet timing
 Mercury-howe-2026-10-03	periods	8	no bounds or starting states
-Mercury-howe-2026-10-03	0.seconds,2.seconds	8	planet timing
+Mercury-howe-2026-10-03	2.seconds	8	planet timing
 Mercury-howe-2026-10-04	periods	8	no bounds or starting states
 Mercury-howe-2026-10-04	0.seconds,1.seconds,2.seconds	8	transition day timing
 Mercury-howe-2026-10-05	periods	8	no bounds or starting states
-Mercury-howe-2026-10-05	0.seconds,2.seconds	8	planet timing
+Mercury-howe-2026-10-05	2.seconds	8	planet timing
 Mercury-kathmandu-2026-03-29	periods	8	no bounds or starting states
 Mercury-kiritimati-2050-06-21	periods	8	no bounds or starting states
 Mercury-kiritimati-2050-06-21	0.seconds,2.seconds	8	planet timing
@@ -275,7 +269,6 @@ Moon-longyearbyen-2024-01-19	periods	7	no bounds or starting states
 Moon-longyearbyen-2024-01-20	periods	7	no bounds or starting states
 Moon-longyearbyen-2026-12-21	periods	7	no bounds or starting states
 Moon-north-2026-06-21	periods	7	no bounds or starting states
-Moon-north-2026-06-21	0.seconds	7	polar lunar timing
 Moon-northcircle-2040-03-20	periods	7	no bounds or starting states
 Moon-ny-2020-09-22	periods	7	no bounds or starting states
 Moon-ny-2023-03-11	periods	7	no bounds or starting states
@@ -333,21 +326,16 @@ Moon-tromso2-2024-08-31	H.status,count	7	hourly endpoints
 Moon-tromso2-2024-08-31	periods	7	no bounds or starting states
 Moon-tromso2-2024-09-01	periods	7	no bounds or starting states
 Neptune-casey-2010-03-03	periods	8	no bounds or starting states
-Neptune-casey-2010-03-03	0.seconds,1.seconds	8	planet timing
 Neptune-casey-2010-03-04	periods	8	no bounds or starting states
 Neptune-casey-2010-03-04	splitStatus	8	no split status
-Neptune-casey-2010-03-04	0.seconds,1.seconds	8	transition day timing
 Neptune-casey-2010-03-05	periods	8	no bounds or starting states
 Neptune-casey-2010-03-05	splitStatus	8	no split status
 Neptune-casey-2010-03-05	0.seconds,1.seconds,2.seconds	8	transition day timing
 Neptune-casey-2010-03-06	periods	8	no bounds or starting states
-Neptune-casey-2010-03-06	0.seconds,1.seconds	8	planet timing
 Neptune-howe-2026-04-04	periods	8	no bounds or starting states
-Neptune-howe-2026-04-04	0.seconds,1.seconds,2.seconds	8	planet timing
 Neptune-howe-2026-04-05	periods	8	no bounds or starting states
 Neptune-howe-2026-04-05	0.seconds,1.seconds,2.seconds	8	transition day timing
 Neptune-howe-2026-04-06	periods	8	no bounds or starting states
-Neptune-howe-2026-04-06	0.seconds,1.seconds,2.seconds	8	planet timing
 Neptune-howe-2026-10-03	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	different event at index
 Neptune-howe-2026-10-03	2.date	8	neighbor date
 Neptune-howe-2026-10-03	periods	8	no bounds or starting states
@@ -359,24 +347,19 @@ Neptune-howe-2026-10-05	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	dif
 Neptune-howe-2026-10-05	2.date	8	neighbor date
 Neptune-howe-2026-10-05	periods	8	no bounds or starting states
 Neptune-kathmandu-2026-03-29	periods	8	no bounds or starting states
-Neptune-kathmandu-2026-03-29	0.seconds,1.seconds,2.seconds	8	planet timing
 Neptune-kiritimati-2050-06-21	periods	8	no bounds or starting states
-Neptune-kiritimati-2050-06-21	0.seconds,1.seconds,2.seconds	8	planet timing
 Neptune-longyearbyen-2026-12-21	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	different event at index
 Neptune-longyearbyen-2026-12-21	periods	8	no bounds or starting states
+Neptune-longyearbyen-2026-12-21	2.date	8	pair selects next date
 Neptune-north-2026-06-21	periods	8	no bounds or starting states
-Neptune-north-2026-06-21	0.seconds	8	planet timing
 Neptune-northcircle-2040-03-20	periods	8	no bounds or starting states
-Neptune-northcircle-2040-03-20	1.seconds,2.seconds	8	planet timing
 Neptune-ny-2020-09-22	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	different event at index
 Neptune-ny-2020-09-22	0.date	8	neighbor date
 Neptune-ny-2020-09-22	periods	8	no bounds or starting states
 Neptune-prague-2024-03-30	periods	8	no bounds or starting states
-Neptune-prague-2024-03-30	0.seconds,1.seconds,2.seconds	8	planet timing
 Neptune-prague-2024-03-31	periods	8	no bounds or starting states
 Neptune-prague-2024-03-31	0.seconds,1.seconds,2.seconds	8	transition day timing
 Neptune-prague-2024-04-01	periods	8	no bounds or starting states
-Neptune-prague-2024-04-01	0.seconds,1.seconds,2.seconds	8	planet timing
 Neptune-prague-2024-10-26	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	different event at index
 Neptune-prague-2024-10-26	2.date	8	neighbor date
 Neptune-prague-2024-10-26	periods	8	no bounds or starting states
@@ -388,7 +371,6 @@ Neptune-prague-2024-10-28	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	d
 Neptune-prague-2024-10-28	2.date	8	neighbor date
 Neptune-prague-2024-10-28	periods	8	no bounds or starting states
 Neptune-singapore-2000-03-20	periods	8	no bounds or starting states
-Neptune-singapore-2000-03-20	0.seconds,1.seconds,2.seconds	8	planet timing
 Neptune-south-2026-12-21	periods	8	no bounds or starting states
 Neptune-south-2026-12-21	0.seconds	8	planet timing
 Neptune-southcircle-2030-12-21	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	different event at index
@@ -434,7 +416,6 @@ Saturn-longyearbyen-2026-12-21	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.second
 Saturn-longyearbyen-2026-12-21	2.date	8	neighbor date
 Saturn-longyearbyen-2026-12-21	periods	8	no bounds or starting states
 Saturn-north-2026-06-21	periods	8	no bounds or starting states
-Saturn-north-2026-06-21	0.seconds	8	planet timing
 Saturn-northcircle-2040-03-20	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	different event at index
 Saturn-northcircle-2040-03-20	0.date	8	neighbor date
 Saturn-northcircle-2040-03-20	periods	8	no bounds or starting states
@@ -457,11 +438,11 @@ Saturn-prague-2024-10-28	2.date	8	neighbor date
 Saturn-prague-2024-10-28	periods	8	no bounds or starting states
 Saturn-singapore-2000-03-20	periods	8	no bounds or starting states
 Saturn-south-2026-12-21	periods	8	no bounds or starting states
+Saturn-south-2026-12-21	0.seconds	8	noon transit approximation
 Saturn-southcircle-2030-12-21	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	different event at index
 Saturn-southcircle-2030-12-21	0.date	8	neighbor date
 Saturn-southcircle-2030-12-21	periods	8	no bounds or starting states
 Saturn-sydney-2010-06-21	periods	8	no bounds or starting states
-Saturn-sydney-2010-06-21	0.seconds,1.seconds,2.seconds	8	planet timing
 Sun-apia-2011-12-29	periods	6	no bounds or starting states
 Sun-apia-2011-12-30	skipped	6	no skipped date
 Sun-apia-2011-12-31	periods	6	no bounds or starting states
@@ -586,21 +567,16 @@ Sun-tromso-2026-07-27	count	6	polar pair
 Sun-tromso-2026-07-28	0.seconds,1.seconds	6	fixed noon coordinates
 Sun-tromso-2026-07-28	periods	6	no bounds or starting states
 Uranus-casey-2010-03-03	periods	8	no bounds or starting states
-Uranus-casey-2010-03-03	0.seconds,1.seconds	8	planet timing
 Uranus-casey-2010-03-04	periods	8	no bounds or starting states
 Uranus-casey-2010-03-04	splitStatus	8	no split status
-Uranus-casey-2010-03-04	0.seconds,1.seconds	8	transition day timing
 Uranus-casey-2010-03-05	periods	8	no bounds or starting states
 Uranus-casey-2010-03-05	splitStatus	8	no split status
 Uranus-casey-2010-03-05	0.seconds,1.seconds,2.seconds	8	transition day timing
 Uranus-casey-2010-03-06	periods	8	no bounds or starting states
-Uranus-casey-2010-03-06	0.seconds,1.seconds	8	planet timing
 Uranus-howe-2026-04-04	periods	8	no bounds or starting states
-Uranus-howe-2026-04-04	0.seconds,1.seconds,2.seconds	8	planet timing
 Uranus-howe-2026-04-05	periods	8	no bounds or starting states
 Uranus-howe-2026-04-05	0.seconds,1.seconds,2.seconds	8	transition day timing
 Uranus-howe-2026-04-06	periods	8	no bounds or starting states
-Uranus-howe-2026-04-06	0.seconds,1.seconds,2.seconds	8	planet timing
 Uranus-howe-2026-10-03	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	different event at index
 Uranus-howe-2026-10-03	0.date	8	neighbor date
 Uranus-howe-2026-10-03	periods	8	no bounds or starting states
@@ -612,13 +588,10 @@ Uranus-howe-2026-10-05	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	diff
 Uranus-howe-2026-10-05	0.date	8	neighbor date
 Uranus-howe-2026-10-05	periods	8	no bounds or starting states
 Uranus-kathmandu-2026-03-29	periods	8	no bounds or starting states
-Uranus-kathmandu-2026-03-29	0.seconds,1.seconds,2.seconds	8	planet timing
 Uranus-kiritimati-2050-06-21	periods	8	no bounds or starting states
-Uranus-kiritimati-2050-06-21	0.seconds,1.seconds,2.seconds	8	planet timing
 Uranus-longyearbyen-2026-12-21	periods	8	no bounds or starting states
 Uranus-longyearbyen-2026-12-21	0.seconds	8	planet timing
 Uranus-north-2026-06-21	periods	8	no bounds or starting states
-Uranus-north-2026-06-21	0.seconds	8	planet timing
 Uranus-northcircle-2040-03-20	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	different event at index
 Uranus-northcircle-2040-03-20	2.date	8	neighbor date
 Uranus-northcircle-2040-03-20	periods	8	no bounds or starting states
@@ -626,11 +599,9 @@ Uranus-ny-2020-09-22	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	differ
 Uranus-ny-2020-09-22	0.date	8	neighbor date
 Uranus-ny-2020-09-22	periods	8	no bounds or starting states
 Uranus-prague-2024-03-30	periods	8	no bounds or starting states
-Uranus-prague-2024-03-30	0.seconds,1.seconds,2.seconds	8	planet timing
 Uranus-prague-2024-03-31	periods	8	no bounds or starting states
 Uranus-prague-2024-03-31	0.seconds,1.seconds,2.seconds	8	transition day timing
 Uranus-prague-2024-04-01	periods	8	no bounds or starting states
-Uranus-prague-2024-04-01	0.seconds,1.seconds,2.seconds	8	planet timing
 Uranus-prague-2024-10-26	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	different event at index
 Uranus-prague-2024-10-26	0.date	8	neighbor date
 Uranus-prague-2024-10-26	periods	8	no bounds or starting states
@@ -642,13 +613,14 @@ Uranus-prague-2024-10-28	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	di
 Uranus-prague-2024-10-28	0.date	8	neighbor date
 Uranus-prague-2024-10-28	periods	8	no bounds or starting states
 Uranus-singapore-2000-03-20	periods	8	no bounds or starting states
-Uranus-singapore-2000-03-20	0.seconds,1.seconds,2.seconds	8	planet timing
 Uranus-south-2026-12-21	periods	8	no bounds or starting states
 Uranus-south-2026-12-21	0.seconds	8	planet timing
 Uranus-southcircle-2030-12-21	periods	8	no bounds or starting states
+Uranus-southcircle-2030-12-21	2.seconds	8	noon planet approximation
 Uranus-southcircle-2030-12-21	0.seconds,1.seconds	8	planet timing
 Uranus-sydney-2010-06-21	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	different event at index
 Uranus-sydney-2010-06-21	periods	8	no bounds or starting states
+Uranus-sydney-2010-06-21	0.date	8	pair selects previous date
 Venus-casey-2010-03-03	periods	8	no bounds or starting states
 Venus-casey-2010-03-03	0.seconds	8	planet timing
 Venus-casey-2010-03-04	periods	8	no bounds or starting states
@@ -695,13 +667,6 @@ Venus-south-2026-12-21	periods	8	no bounds or starting states
 Venus-southcircle-2030-12-21	periods	8	no bounds or starting states
 Venus-sydney-2010-06-21	periods	8	no bounds or starting states
 Venus-sydney-2010-06-21	2.seconds	8	planet timing
-az-0	AZ_ABSENT	4	undefined direction
-az-1	AZ_ABSENT	4	undefined direction
-az-4	AZ_ABSENT	4	undefined direction
-az-5	AZ_ABSENT	4	undefined direction
-az-9	AZ	4	quadrant
-eot-20	EOT	4	RA wrap
-eot-21	EOT	4	RA wrap
 equal	sampler	5	minute API
 four-fall	sampler	5	minute API
 four-spring	sampler	5	minute API
@@ -730,6 +695,7 @@ hold-Neptune-east-2003-11-04	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	
 hold-Neptune-east-2003-11-04	0.date	8	neighbor date
 hold-Neptune-east-2003-11-04	periods	8	no bounds or starting states
 hold-Neptune-mcmurdo-2048-01-19	periods	8	no bounds or starting states
+hold-Neptune-mcmurdo-2048-01-19	0.seconds	8	noon transit approximation
 hold-Neptune-quito-2037-09-11	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	different event at index
 hold-Neptune-quito-2037-09-11	0.date	8	neighbor date
 hold-Neptune-quito-2037-09-11	periods	8	no bounds or starting states
@@ -742,11 +708,9 @@ hold-Sun-east-2003-11-04	periods	6	no bounds or starting states
 hold-Sun-mcmurdo-2048-01-19	periods	6	no bounds or starting states
 hold-Sun-quito-2037-09-11	periods	6	no bounds or starting states
 hold-Uranus-east-2003-11-04	periods	8	no bounds or starting states
-hold-Uranus-east-2003-11-04	0.seconds,1.seconds,2.seconds	8	planet timing
 hold-Uranus-mcmurdo-2048-01-19	periods	8	no bounds or starting states
-hold-Uranus-mcmurdo-2048-01-19	0.seconds,1.seconds,2.seconds	8	planet timing
+hold-Uranus-mcmurdo-2048-01-19	1.seconds,2.seconds	8	planet timing
 hold-Uranus-quito-2037-09-11	periods	8	no bounds or starting states
-hold-Uranus-quito-2037-09-11	0.seconds,1.seconds,2.seconds	8	planet timing
 hold-Venus-east-2003-11-04	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	different event at index
 hold-Venus-east-2003-11-04	0.date	8	neighbor date
 hold-Venus-east-2003-11-04	periods	8	no bounds or starting states
@@ -754,9 +718,7 @@ hold-Venus-mcmurdo-2048-01-19	periods	8	no bounds or starting states
 hold-Venus-quito-2037-09-11	periods	8	no bounds or starting states
 hold-Venus-quito-2037-09-11	0.seconds,2.seconds	8	planet timing
 hold-pos-Jupiter-east-2003-11-04	numericApi	5	rendered results
-hold-pos-Jupiter-mcmurdo-2048-01-19	alt,az,dec,ra	4	planet orbit or projection
 hold-pos-Jupiter-mcmurdo-2048-01-19	numericApi	5	rendered results
-hold-pos-Jupiter-quito-2037-09-11	alt,ra	4	planet orbit or projection
 hold-pos-Jupiter-quito-2037-09-11	numericApi	5	rendered results
 hold-pos-Mars-east-2003-11-04	numericApi	5	rendered results
 hold-pos-Mars-mcmurdo-2048-01-19	numericApi	5	rendered results
@@ -764,60 +726,42 @@ hold-pos-Mars-quito-2037-09-11	numericApi	5	rendered results
 hold-pos-Mercury-east-2003-11-04	numericApi	5	rendered results
 hold-pos-Mercury-mcmurdo-2048-01-19	numericApi	5	rendered results
 hold-pos-Mercury-quito-2037-09-11	numericApi	5	rendered results
-hold-pos-Moon-east-2003-11-04	phase	4	phase approximation
 hold-pos-Moon-east-2003-11-04	numericApi	5	rendered results
 hold-pos-Moon-mcmurdo-2048-01-19	numericApi	5	rendered results
-hold-pos-Moon-quito-2037-09-11	illumination,phase	4	phase approximation
 hold-pos-Moon-quito-2037-09-11	numericApi	5	rendered results
-hold-pos-Neptune-east-2003-11-04	alt,az,dec,distance,ra	4	planet orbit or projection
 hold-pos-Neptune-east-2003-11-04	numericApi	5	rendered results
-hold-pos-Neptune-mcmurdo-2048-01-19	alt,az,dec,distance,ra	4	planet orbit or projection
 hold-pos-Neptune-mcmurdo-2048-01-19	numericApi	5	rendered results
-hold-pos-Neptune-quito-2037-09-11	alt,dec,distance,ra	4	planet orbit or projection
 hold-pos-Neptune-quito-2037-09-11	numericApi	5	rendered results
-hold-pos-Saturn-east-2003-11-04	ra	4	planet orbit or projection
 hold-pos-Saturn-east-2003-11-04	numericApi	5	rendered results
-hold-pos-Saturn-mcmurdo-2048-01-19	distance,ra	4	planet orbit or projection
 hold-pos-Saturn-mcmurdo-2048-01-19	numericApi	5	rendered results
 hold-pos-Saturn-quito-2037-09-11	numericApi	5	rendered results
 hold-pos-Sun-east-2003-11-04	numericApi	5	rendered results
 hold-pos-Sun-mcmurdo-2048-01-19	numericApi	5	rendered results
 hold-pos-Sun-quito-2037-09-11	numericApi	5	rendered results
-hold-pos-Uranus-east-2003-11-04	alt,az,dec,ra	4	planet orbit or projection
 hold-pos-Uranus-east-2003-11-04	numericApi	5	rendered results
-hold-pos-Uranus-mcmurdo-2048-01-19	alt,az,dec,distance,ra	4	planet orbit or projection
 hold-pos-Uranus-mcmurdo-2048-01-19	numericApi	5	rendered results
-hold-pos-Uranus-quito-2037-09-11	alt,az,dec,distance,ra	4	planet orbit or projection
 hold-pos-Uranus-quito-2037-09-11	numericApi	5	rendered results
 hold-pos-Venus-east-2003-11-04	numericApi	5	rendered results
 hold-pos-Venus-mcmurdo-2048-01-19	numericApi	5	rendered results
 hold-pos-Venus-quito-2037-09-11	numericApi	5	rendered results
-hold-pos-star-018-east-2003-11-04	alt,az,dec	4	signed fraction
 hold-pos-star-018-east-2003-11-04	numericApi	5	rendered results
-hold-pos-star-018-mcmurdo-2048-01-19	alt,az,dec	4	signed fraction
 hold-pos-star-018-mcmurdo-2048-01-19	numericApi	5	rendered results
-hold-pos-star-018-quito-2037-09-11	alt,az,dec	4	signed fraction
 hold-pos-star-018-quito-2037-09-11	numericApi	5	rendered results
 negative	sampler	5	minute API
 oversize	sampler	5	minute API
 partial	sampler	5	minute API
-pos-Jupiter-kiritimati-2050-06-21	ra	4	planet orbit or projection
 pos-Jupiter-kiritimati-2050-06-21	numericApi	5	rendered results
-pos-Jupiter-north-2026-06-21	az	4	undefined direction
 pos-Jupiter-north-2026-06-21	numericApi	5	rendered results
 pos-Jupiter-northcircle-2040-03-20	numericApi	5	rendered results
 pos-Jupiter-ny-2020-09-22	numericApi	5	rendered results
 pos-Jupiter-phoenix-2024-05-18	numericApi	5	rendered results
 pos-Jupiter-phoenix-2024-12-07	numericApi	5	rendered results
 pos-Jupiter-prague-2024-03-31	numericApi	5	rendered results
-pos-Jupiter-singapore-2000-03-20	alt,ra	4	planet orbit or projection
 pos-Jupiter-singapore-2000-03-20	numericApi	5	rendered results
-pos-Jupiter-south-2026-12-21	az	4	undefined direction
 pos-Jupiter-south-2026-12-21	numericApi	5	rendered results
 pos-Jupiter-southcircle-2030-12-21	numericApi	5	rendered results
 pos-Jupiter-sydney-2010-06-21	numericApi	5	rendered results
 pos-Mars-kiritimati-2050-06-21	numericApi	5	rendered results
-pos-Mars-north-2026-06-21	az	4	undefined direction
 pos-Mars-north-2026-06-21	numericApi	5	rendered results
 pos-Mars-northcircle-2040-03-20	numericApi	5	rendered results
 pos-Mars-ny-2020-09-22	numericApi	5	rendered results
@@ -825,12 +769,10 @@ pos-Mars-phoenix-2023-11-18	numericApi	5	rendered results
 pos-Mars-phoenix-2025-01-16	numericApi	5	rendered results
 pos-Mars-prague-2024-03-31	numericApi	5	rendered results
 pos-Mars-singapore-2000-03-20	numericApi	5	rendered results
-pos-Mars-south-2026-12-21	az	4	undefined direction
 pos-Mars-south-2026-12-21	numericApi	5	rendered results
 pos-Mars-southcircle-2030-12-21	numericApi	5	rendered results
 pos-Mars-sydney-2010-06-21	numericApi	5	rendered results
 pos-Mercury-kiritimati-2050-06-21	numericApi	5	rendered results
-pos-Mercury-north-2026-06-21	az	4	undefined direction
 pos-Mercury-north-2026-06-21	numericApi	5	rendered results
 pos-Mercury-northcircle-2040-03-20	numericApi	5	rendered results
 pos-Mercury-ny-2020-09-22	numericApi	5	rendered results
@@ -838,94 +780,50 @@ pos-Mercury-phoenix-2024-04-11	numericApi	5	rendered results
 pos-Mercury-phoenix-2024-06-14	numericApi	5	rendered results
 pos-Mercury-prague-2024-03-31	numericApi	5	rendered results
 pos-Mercury-singapore-2000-03-20	numericApi	5	rendered results
-pos-Mercury-south-2026-12-21	az	4	undefined direction
 pos-Mercury-south-2026-12-21	numericApi	5	rendered results
 pos-Mercury-southcircle-2030-12-21	numericApi	5	rendered results
 pos-Mercury-sydney-2010-06-21	numericApi	5	rendered results
-pos-Moon-kiritimati-2050-06-21	illumination,phase	4	phase approximation
 pos-Moon-kiritimati-2050-06-21	numericApi	5	rendered results
-pos-Moon-north-2026-06-21	illumination,phase	4	phase approximation
-pos-Moon-north-2026-06-21	az	4	undefined direction
 pos-Moon-north-2026-06-21	numericApi	5	rendered results
 pos-Moon-northcircle-2040-03-20	numericApi	5	rendered results
-pos-Moon-ny-2020-09-22	illumination,phase	4	phase approximation
 pos-Moon-ny-2020-09-22	numericApi	5	rendered results
-pos-Moon-prague-2024-03-31	illumination,phase	4	phase approximation
 pos-Moon-prague-2024-03-31	numericApi	5	rendered results
 pos-Moon-prague-2024-04-02	numericApi	5	rendered results
-pos-Moon-prague-2024-04-07	phase	4	phase approximation
 pos-Moon-prague-2024-04-07	numericApi	5	rendered results
-pos-Moon-prague-2024-04-08	phase	4	phase approximation
 pos-Moon-prague-2024-04-08	numericApi	5	rendered results
-pos-Moon-prague-2024-04-09	phase	4	phase approximation
 pos-Moon-prague-2024-04-09	numericApi	5	rendered results
 pos-Moon-prague-2024-04-15	numericApi	5	rendered results
-pos-Moon-prague-2024-04-20	phase	4	phase approximation
 pos-Moon-prague-2024-04-20	numericApi	5	rendered results
-pos-Moon-prague-2024-04-23	phase	4	phase approximation
 pos-Moon-prague-2024-04-23	numericApi	5	rendered results
-pos-Moon-prague-2024-04-24	phase	4	phase approximation
 pos-Moon-prague-2024-04-24	numericApi	5	rendered results
-pos-Moon-prague-2026-03-29	phase	4	phase approximation
 pos-Moon-prague-2026-03-29	numericApi	5	rendered results
-pos-Moon-singapore-2000-03-20	illumination,phase	4	phase approximation
 pos-Moon-singapore-2000-03-20	numericApi	5	rendered results
-pos-Moon-south-2026-12-21	illumination,phase	4	phase approximation
-pos-Moon-south-2026-12-21	az	4	undefined direction
 pos-Moon-south-2026-12-21	numericApi	5	rendered results
-pos-Moon-southcircle-2030-12-21	phase	4	phase approximation
 pos-Moon-southcircle-2030-12-21	numericApi	5	rendered results
 pos-Moon-sydney-2010-06-21	numericApi	5	rendered results
-pos-Neptune-kiritimati-2050-06-21	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Neptune-kiritimati-2050-06-21	numericApi	5	rendered results
-pos-Neptune-north-2026-06-21	alt,dec,distance,ra	4	planet orbit or projection
-pos-Neptune-north-2026-06-21	az	4	undefined direction
 pos-Neptune-north-2026-06-21	numericApi	5	rendered results
-pos-Neptune-northcircle-2040-03-20	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Neptune-northcircle-2040-03-20	numericApi	5	rendered results
-pos-Neptune-ny-2020-09-22	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Neptune-ny-2020-09-22	numericApi	5	rendered results
-pos-Neptune-phoenix-2024-03-17	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Neptune-phoenix-2024-03-17	numericApi	5	rendered results
-pos-Neptune-phoenix-2024-09-21	alt,dec,distance,ra	4	planet orbit or projection
 pos-Neptune-phoenix-2024-09-21	numericApi	5	rendered results
-pos-Neptune-prague-2024-03-31	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Neptune-prague-2024-03-31	numericApi	5	rendered results
-pos-Neptune-singapore-2000-03-20	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Neptune-singapore-2000-03-20	numericApi	5	rendered results
-pos-Neptune-south-2026-12-21	alt,dec,distance,ra	4	planet orbit or projection
-pos-Neptune-south-2026-12-21	az	4	undefined direction
 pos-Neptune-south-2026-12-21	numericApi	5	rendered results
-pos-Neptune-southcircle-2030-12-21	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Neptune-southcircle-2030-12-21	numericApi	5	rendered results
-pos-Neptune-sydney-2010-06-21	alt,dec,distance,ra	4	planet orbit or projection
 pos-Neptune-sydney-2010-06-21	numericApi	5	rendered results
-pos-Saturn-kiritimati-2050-06-21	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Saturn-kiritimati-2050-06-21	numericApi	5	rendered results
-pos-Saturn-north-2026-06-21	distance,ra	4	planet orbit or projection
-pos-Saturn-north-2026-06-21	az	4	undefined direction
 pos-Saturn-north-2026-06-21	numericApi	5	rendered results
-pos-Saturn-northcircle-2040-03-20	ra	4	planet orbit or projection
 pos-Saturn-northcircle-2040-03-20	numericApi	5	rendered results
-pos-Saturn-ny-2020-09-22	distance,ra	4	planet orbit or projection
 pos-Saturn-ny-2020-09-22	numericApi	5	rendered results
-pos-Saturn-phoenix-2024-02-28	distance	4	planet orbit or projection
 pos-Saturn-phoenix-2024-02-28	numericApi	5	rendered results
-pos-Saturn-phoenix-2024-09-08	alt,distance,ra	4	planet orbit or projection
 pos-Saturn-phoenix-2024-09-08	numericApi	5	rendered results
-pos-Saturn-prague-2024-03-31	distance	4	planet orbit or projection
 pos-Saturn-prague-2024-03-31	numericApi	5	rendered results
-pos-Saturn-singapore-2000-03-20	alt,dec,ra	4	planet orbit or projection
 pos-Saturn-singapore-2000-03-20	numericApi	5	rendered results
-pos-Saturn-south-2026-12-21	distance,ra	4	planet orbit or projection
-pos-Saturn-south-2026-12-21	az	4	undefined direction
 pos-Saturn-south-2026-12-21	numericApi	5	rendered results
-pos-Saturn-southcircle-2030-12-21	distance,ra	4	planet orbit or projection
 pos-Saturn-southcircle-2030-12-21	numericApi	5	rendered results
-pos-Saturn-sydney-2010-06-21	alt,dec,ra	4	planet orbit or projection
 pos-Saturn-sydney-2010-06-21	numericApi	5	rendered results
 pos-Sun-kiritimati-2050-06-21	numericApi	5	rendered results
-pos-Sun-north-2026-06-21	az	4	undefined direction
 pos-Sun-north-2026-06-21	numericApi	5	rendered results
 pos-Sun-northcircle-2040-03-20	numericApi	5	rendered results
 pos-Sun-ny-2020-09-22	numericApi	5	rendered results
@@ -935,36 +833,21 @@ pos-Sun-prague-2024-03-21	numericApi	5	rendered results
 pos-Sun-prague-2024-03-22	numericApi	5	rendered results
 pos-Sun-prague-2024-03-31	numericApi	5	rendered results
 pos-Sun-singapore-2000-03-20	numericApi	5	rendered results
-pos-Sun-south-2026-12-21	az	4	undefined direction
 pos-Sun-south-2026-12-21	numericApi	5	rendered results
 pos-Sun-southcircle-2030-12-21	numericApi	5	rendered results
 pos-Sun-sydney-2010-06-21	numericApi	5	rendered results
-pos-Uranus-kiritimati-2050-06-21	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Uranus-kiritimati-2050-06-21	numericApi	5	rendered results
-pos-Uranus-north-2026-06-21	alt,dec,distance,ra	4	planet orbit or projection
-pos-Uranus-north-2026-06-21	az	4	undefined direction
 pos-Uranus-north-2026-06-21	numericApi	5	rendered results
-pos-Uranus-northcircle-2040-03-20	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Uranus-northcircle-2040-03-20	numericApi	5	rendered results
-pos-Uranus-ny-2020-09-22	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Uranus-ny-2020-09-22	numericApi	5	rendered results
-pos-Uranus-phoenix-2024-05-13	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Uranus-phoenix-2024-05-13	numericApi	5	rendered results
-pos-Uranus-phoenix-2024-11-17	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Uranus-phoenix-2024-11-17	numericApi	5	rendered results
-pos-Uranus-prague-2024-03-31	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Uranus-prague-2024-03-31	numericApi	5	rendered results
-pos-Uranus-singapore-2000-03-20	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Uranus-singapore-2000-03-20	numericApi	5	rendered results
-pos-Uranus-south-2026-12-21	alt,dec,distance,ra	4	planet orbit or projection
-pos-Uranus-south-2026-12-21	az	4	undefined direction
 pos-Uranus-south-2026-12-21	numericApi	5	rendered results
-pos-Uranus-southcircle-2030-12-21	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Uranus-southcircle-2030-12-21	numericApi	5	rendered results
-pos-Uranus-sydney-2010-06-21	alt,az,dec,distance,ra	4	planet orbit or projection
 pos-Uranus-sydney-2010-06-21	numericApi	5	rendered results
 pos-Venus-kiritimati-2050-06-21	numericApi	5	rendered results
-pos-Venus-north-2026-06-21	az	4	undefined direction
 pos-Venus-north-2026-06-21	numericApi	5	rendered results
 pos-Venus-northcircle-2040-03-20	numericApi	5	rendered results
 pos-Venus-ny-2020-09-22	numericApi	5	rendered results
@@ -972,58 +855,33 @@ pos-Venus-phoenix-2024-06-04	numericApi	5	rendered results
 pos-Venus-phoenix-2025-03-23	numericApi	5	rendered results
 pos-Venus-prague-2024-03-31	numericApi	5	rendered results
 pos-Venus-singapore-2000-03-20	numericApi	5	rendered results
-pos-Venus-south-2026-12-21	az	4	undefined direction
 pos-Venus-south-2026-12-21	numericApi	5	rendered results
 pos-Venus-southcircle-2030-12-21	numericApi	5	rendered results
 pos-Venus-sydney-2010-06-21	numericApi	5	rendered results
-pos-star-030-kiritimati-2050-06-21	alt,az,dec	4	signed fraction
 pos-star-030-kiritimati-2050-06-21	numericApi	5	rendered results
-pos-star-030-north-2026-06-21	alt,dec	4	signed fraction
-pos-star-030-north-2026-06-21	az	4	undefined direction
 pos-star-030-north-2026-06-21	numericApi	5	rendered results
-pos-star-030-northcircle-2040-03-20	alt,az,dec	4	signed fraction
 pos-star-030-northcircle-2040-03-20	numericApi	5	rendered results
-pos-star-030-ny-2020-09-22	alt,az,dec	4	signed fraction
 pos-star-030-ny-2020-09-22	numericApi	5	rendered results
-pos-star-030-prague-2024-03-31	alt,az,dec	4	signed fraction
 pos-star-030-prague-2024-03-31	numericApi	5	rendered results
-pos-star-030-singapore-2000-03-20	alt,az,dec	4	signed fraction
 pos-star-030-singapore-2000-03-20	numericApi	5	rendered results
-pos-star-030-south-2026-12-21	alt,dec	4	signed fraction
-pos-star-030-south-2026-12-21	az	4	undefined direction
 pos-star-030-south-2026-12-21	numericApi	5	rendered results
-pos-star-030-southcircle-2030-12-21	alt,az,dec	4	signed fraction
 pos-star-030-southcircle-2030-12-21	numericApi	5	rendered results
-pos-star-030-sydney-2010-06-21	alt,az,dec	4	signed fraction
 pos-star-030-sydney-2010-06-21	numericApi	5	rendered results
-pos-star-071-kiritimati-2050-06-21	alt,az,dec	4	signed fraction
 pos-star-071-kiritimati-2050-06-21	numericApi	5	rendered results
-pos-star-071-north-2026-06-21	alt,dec	4	signed fraction
-pos-star-071-north-2026-06-21	az	4	undefined direction
 pos-star-071-north-2026-06-21	numericApi	5	rendered results
-pos-star-071-northcircle-2040-03-20	alt,az,dec	4	signed fraction
 pos-star-071-northcircle-2040-03-20	numericApi	5	rendered results
-pos-star-071-ny-2020-09-22	alt,az,dec	4	signed fraction
 pos-star-071-ny-2020-09-22	numericApi	5	rendered results
-pos-star-071-prague-2024-03-31	alt,az,dec	4	signed fraction
 pos-star-071-prague-2024-03-31	numericApi	5	rendered results
-pos-star-071-singapore-2000-03-20	alt,az,dec	4	signed fraction
 pos-star-071-singapore-2000-03-20	numericApi	5	rendered results
-pos-star-071-south-2026-12-21	alt,dec	4	signed fraction
-pos-star-071-south-2026-12-21	az	4	undefined direction
 pos-star-071-south-2026-12-21	numericApi	5	rendered results
-pos-star-071-southcircle-2030-12-21	alt,az,dec	4	signed fraction
 pos-star-071-southcircle-2030-12-21	numericApi	5	rendered results
-pos-star-071-sydney-2010-06-21	alt,az,dec	4	signed fraction
 pos-star-071-sydney-2010-06-21	numericApi	5	rendered results
 pos-star-105-kiritimati-2050-06-21	numericApi	5	rendered results
-pos-star-105-north-2026-06-21	az	4	undefined direction
 pos-star-105-north-2026-06-21	numericApi	5	rendered results
 pos-star-105-northcircle-2040-03-20	numericApi	5	rendered results
 pos-star-105-ny-2020-09-22	numericApi	5	rendered results
 pos-star-105-prague-2024-03-31	numericApi	5	rendered results
 pos-star-105-singapore-2000-03-20	numericApi	5	rendered results
-pos-star-105-south-2026-12-21	az	4	undefined direction
 pos-star-105-south-2026-12-21	numericApi	5	rendered results
 pos-star-105-southcircle-2030-12-21	numericApi	5	rendered results
 pos-star-105-sydney-2010-06-21	numericApi	5	rendered results
@@ -1034,42 +892,6 @@ sample-howe-spring	sampler	5	minute API
 sample-prague-fall	sampler	5	minute API
 sample-prague-spring	sampler	5	minute API
 sample-santiago	sampler	5	minute API
-sex-0	SEX	4	minute truncation
-sex-1	SEX	4	minute truncation
-sex-2	SEX	4	minute truncation
-sex-3	SEX	4	signed fraction
-star-005	dec	4	signed fraction
-star-006	dec	4	signed fraction
-star-007	dec	4	signed fraction
-star-008	dec	4	signed fraction
-star-017	dec	4	signed fraction
-star-018	dec	4	signed fraction
-star-021	dec	4	signed fraction
-star-022	dec	4	signed fraction
-star-027	dec	4	signed fraction
-star-028	dec	4	signed fraction
-star-029	dec	4	signed fraction
-star-030	dec	4	signed fraction
-star-031	dec	4	signed fraction
-star-032	dec	4	signed fraction
-star-035	dec	4	signed fraction
-star-036	dec	4	signed fraction
-star-038	dec	4	signed fraction
-star-039	dec	4	signed fraction
-star-049	dec	4	signed fraction
-star-050	dec	4	signed fraction
-star-051	dec	4	signed fraction
-star-061	dec	4	signed fraction
-star-062	dec	4	signed fraction
-star-063	dec	4	signed fraction
-star-070	dec	4	signed fraction
-star-071	dec	4	signed fraction
-star-072	dec	4	signed fraction
-star-080	dec	4	signed fraction
-star-082	dec	4	signed fraction
-star-083	dec	4	signed fraction
-star-085	dec	4	signed fraction
-star-108	dec	4	signed fraction
 ten-howe-fall	sampler	5	minute API
 ten-howe-spring	sampler	5	minute API
 ten-prague-fall	sampler	5	minute API

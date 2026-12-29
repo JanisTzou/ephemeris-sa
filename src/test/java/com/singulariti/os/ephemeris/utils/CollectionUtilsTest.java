@@ -36,16 +36,16 @@ public class CollectionUtilsTest {
 
     @Test
     public void singletonCollectorRejectsEmptyCollection() {
-        thrown.expect(IllegalStateException.class);
-        thrown.expectMessage("More than 1 item found");
+        thrown.expect(IllegalArgumentException.class);
+        thrown.expectMessage("No match");
 
         Collections.<String>emptyList().stream().collect(CollectionUtils.singletonCollector());
     }
 
     @Test
     public void singletonCollectorRejectsMultipleItems() {
-        thrown.expect(IllegalStateException.class);
-        thrown.expectMessage("More than 1 item found");
+        thrown.expect(IllegalArgumentException.class);
+        thrown.expectMessage("Multiple matches");
 
         Arrays.asList("first", "second").stream().collect(CollectionUtils.singletonCollector());
     }

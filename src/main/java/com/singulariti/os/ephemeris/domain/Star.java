@@ -20,7 +20,7 @@ package com.singulariti.os.ephemeris.domain;
  *
  * @author John
  */
-public class Star {
+public final class Star {
 
     private final String id;
     private final String constellation;

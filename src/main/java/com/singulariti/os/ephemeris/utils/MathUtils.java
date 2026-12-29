@@ -17,6 +17,7 @@
 package com.singulariti.os.ephemeris.utils;
 
 import com.singulariti.os.ephemeris.domain.Observatory;
+import java.util.OptionalDouble;
 import static com.singulariti.os.ephemeris.utils.DateTimeUtils.local_sidereal;
 
 /**
@@ -29,8 +30,9 @@ public class MathUtils {
     }
 
     public static double rev(double angle) {
-        int floor = (int) Math.floor(angle / 360.0);
-        return angle - floor * 360.0;
+        double value = angle % 360;
+        if (value < 0) value += 360;
+        return value == 360 || value == 0 ? 0 : value;
     }
 
     public static double sind(double angle) {
@@ -54,8 +56,7 @@ public class MathUtils {
     }
 
     public static double atan2d(double y, double x) {
-        double val = (x < 0) ? 180.0 : 0;
-        return (180.0 / Math.PI) * Math.atan(y / x) - val;
+        return Math.toDegrees(Math.atan2(y, x));
     }
 
     public static int SGN(int x) {
@@ -74,26 +75,31 @@ public class MathUtils {
         return Float.valueOf(num);
     }
 
-    /**
-     * radtoaa converts ra and dec to altitude and azimuth
-     *
-     * @param ra
-     * @param dec
-     * @param obs
-     * @return
-     */
+    public static final class Horizontal {
+        public final double altitudeDegrees;
+        public final OptionalDouble azimuthDegrees;
+
+        private Horizontal(double altitudeDegrees, OptionalDouble azimuthDegrees) {
+            this.altitudeDegrees = altitudeDegrees;
+            this.azimuthDegrees = azimuthDegrees;
+        }
+    }
+
+    public static Horizontal horizontal(double hourAngleDegrees, double declination, double latitude) {
+        double x = cosd(hourAngleDegrees) * cosd(declination);
+        double east = -sind(hourAngleDegrees) * cosd(declination);
+        double z = sind(declination);
+        double north = z * cosd(latitude) - x * sind(latitude);
+        double up = x * cosd(latitude) + z * sind(latitude);
+        double radius = Math.hypot(north, east);
+        OptionalDouble azimuth = Math.abs(latitude) == 90 || radius < 1e-15
+                ? OptionalDouble.empty() : OptionalDouble.of(rev(atan2d(east, north)));
+        return new Horizontal(atan2d(up, radius), azimuth);
+    }
+
     public static double[] radtoaa(double ra, double dec, Observatory obs) {
-        double lst = local_sidereal(obs);
-        double x = MathUtils.cosd(15.0 * (lst - ra)) * MathUtils.cosd(dec);
-        double y = MathUtils.sind(15.0 * (lst - ra)) * MathUtils.cosd(dec);
-        double z = MathUtils.sind(dec);
-        // rotate so z is the local zenith
-        double xhor = x * MathUtils.sind(obs.getLatitude()) - z * MathUtils.cosd(obs.getLatitude());
-        double yhor = y;
-        double zhor = x * MathUtils.cosd(obs.getLatitude()) + z * MathUtils.sind(obs.getLatitude());
-        double azimuth = MathUtils.rev(MathUtils.atan2d(yhor, xhor) + 180.0); // so 0 degrees is north
-        double altitude = MathUtils.atan2d(zhor, Math.sqrt(xhor * xhor + yhor * yhor));
-        return new double[]{altitude, azimuth};
+        Horizontal h = horizontal(15 * (local_sidereal(obs) - ra), dec, obs.getLatitude());
+        return new double[]{h.altitudeDegrees, h.azimuthDegrees.orElse(Double.NaN)};
     }
 
     public static double[] aatorad(double alt, double az, Observatory obs) {

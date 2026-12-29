@@ -24,10 +24,12 @@ import com.singulariti.os.ephemeris.domain.RiseSetStatus;
 import com.singulariti.os.ephemeris.utils.DateTimeUtils;
 import com.singulariti.os.ephemeris.utils.FormatUtils;
 import com.singulariti.os.ephemeris.utils.MathUtils;
-import com.singulariti.os.ephemeris.utils.PlanetCatalog;
 import java.time.ZonedDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
+
+import static com.singulariti.os.ephemeris.utils.MathUtils.*;
 
 /**
  *
@@ -35,73 +37,71 @@ import java.util.List;
  */
 public class PlanetPositionCalculator {
 
-    // heliocentric xyz for planet p and observer obs
-    public static Coord3D helios(Planet p, Observatory obs) {
-
-        double T = (DateTimeUtils.jd(obs) - 2451545.0) / 36525;
-        double T2 = T * T;
-        double T3 = T2 * T;
-        // longitude of ascending node
-        double N = MathUtils.rev(p.getN(0) + p.getN(1) * T + p.getN(2) * T2 + p.getN(3) * T3);
-        // inclination
-        double i = p.getI(0) + p.getI(1) * T + p.getI(2) * T2 + p.getI(3) * T3;
-        // Mean longitude
-        double L = MathUtils.rev(p.getL(0) + p.getL(1) * T + p.getL(2) * T2 + p.getL(3) * T3);
-        // semimajor axis
-        double a = p.getA(0) + p.getA(1) * T + p.getA(2) * T2 + p.getA(3) * T3;
-        // eccentricity
-        double e = p.getE(0) + p.getE(1) * T + p.getE(2) * T2 + p.getE(3) * T3;
-        // longitude of perihelion
-        double P = MathUtils.rev(p.getP(0) + p.getP(1) * T + p.getP(2) * T2 + p.getP(3) * T3);
-        double M = MathUtils.rev(L - P);
-        double w = MathUtils.rev(L - N - M);
-        // Eccentric anomaly
-        double E0 = M + (180.0 / Math.PI) * e * MathUtils.sind(M) * (1 + e * MathUtils.cosd(M));
-        double E = E0 - (E0 - (180.0 / Math.PI) * e * MathUtils.sind(E0) - M) / (1 - e * MathUtils.cosd(E0));
-        while (Math.abs(E0 - E) > 0.0005) {
-            E0 = E;
-            E = E0 - (E0 - (180.0 / Math.PI) * e * MathUtils.sind(E0) - M) / (1 - e * MathUtils.cosd(E0));
-        };
-        double x = a * (MathUtils.cosd(E) - e);
-        double y = a * Math.sqrt(1 - e * e) * MathUtils.sind(E);
-        double r = Math.sqrt(x * x + y * y);
-        double v = MathUtils.rev(MathUtils.atan2d(y, x));
-
-        double xeclip = r * (MathUtils.cosd(N) * MathUtils.cosd(v + w) - MathUtils.sind(N) * MathUtils.sind(v + w) * MathUtils.cosd(i));
-        double yeclip = r * (MathUtils.sind(N) * MathUtils.cosd(v + w) + MathUtils.cosd(N) * MathUtils.sind(v + w) * MathUtils.cosd(i));;
-        double zeclip = r * MathUtils.sind(v + w) * MathUtils.sind(i);
-
-        return new Coord3D(xeclip, yeclip, zeclip);
+    static Equatorial coordinates(Planet planet, SkyFrame frame) {
+        Objects.requireNonNull(planet, "planet");
+        if (planet == Planet.EARTH) throw new IllegalArgumentException("Earth is the observer");
+        double t = frame.centuries;
+        Coord3D earth = helios(Planet.EARTH, t);
+        double delay = 0;
+        for (int i = 0; i < 6; i++) {
+            Coord3D body = helios(planet, t - delay / 36525);
+            double distance = length(body.getX() - earth.getX(), body.getY() - earth.getY(),
+                    body.getZ() - earth.getZ());
+            double next = distance * SkyFrame.LIGHT_DAYS_PER_AU;
+            if (Math.abs(next - delay) < 1e-10) return radecr(body, earth, frame);
+            delay = next;
+        }
+        throw new ArithmeticException("Light travel time did not converge for " + planet);
     }
 
-    // radecr returns ra, dec and earth distance
-    // obj and base are Heliocentric Ecliptic Rectangular Coordinates
-    // for the object and earth and obs is the observer
-    public static List<Double> radecr(Coord3D obj, Coord3D base, Observatory obs) {
-        // Equatorial co-ordinates
-        double x = obj.getX();
-        double y = obj.getY();
-        double z = obj.getZ();
-        // julian date
-        double jdobs = DateTimeUtils.jd(obs);
-        // Obliquity of Ecliptic
-        double obl = 23.4393 - 3.563E-7 * (jdobs - 2451543.5);
-        // Convert to Geocentric co-ordinates
-        double x1 = x - base.getX();
-        double y1 = (y - base.getY()) * MathUtils.cosd(obl) - (z - base.getZ()) * MathUtils.sind(obl);
-        double z1 = (y - base.getY()) * MathUtils.sind(obl) + (z - base.getZ()) * MathUtils.cosd(obl);
-        // RA and dec
-        double ra = MathUtils.rev(MathUtils.atan2d(y1, x1)) / 15.0;
-        double dec = MathUtils.atan2d(z1, Math.sqrt(x1 * x1 + y1 * y1));
-        // Earth distance
-        double r = Math.sqrt(x1 * x1 + y1 * y1 + z1 * z1);
-        return new ArrayList<Double>() {
-            {
-                add(ra);
-                add(dec);
-                add(r);
-            }
-        };
+    static double eccentricAnomaly(double mean, double eccentricity) {
+        double anomaly = mean;
+        for (int i = 0; i < 12; i++) {
+            double step = (anomaly - eccentricity * Math.sin(anomaly) - mean)
+                    / (1 - eccentricity * Math.cos(anomaly));
+            anomaly -= step;
+            if (Math.abs(step) < 1e-13) return anomaly;
+        }
+        throw new ArithmeticException("Kepler equation did not converge");
+    }
+
+    static Coord3D helios(Planet planet, double centuries) {
+        OrbitalElements orbit = OrbitalElements.of(planet);
+        double node = orbit.nodeDegrees(centuries);
+        double inclination = orbit.inclinationDegrees(centuries);
+        double perihelion = orbit.perihelionDegrees(centuries);
+        double mean = rev(orbit.longitudeDegrees(centuries) - perihelion);
+        double a = orbit.axisAu(centuries);
+        double e = orbit.eccentricity(centuries);
+        double anomaly = eccentricAnomaly(Math.toRadians(mean), e);
+        double x = a * (Math.cos(anomaly) - e);
+        double y = a * Math.sqrt(1 - e * e) * Math.sin(anomaly);
+        double radius = Math.hypot(x, y);
+        double longitude = atan2d(y, x) + perihelion - node;
+        double u = radius * cosd(longitude);
+        double v = radius * sind(longitude);
+        return new Coord3D(u * cosd(node) - v * sind(node) * cosd(inclination),
+                u * sind(node) + v * cosd(node) * cosd(inclination), v * sind(inclination));
+    }
+
+    private static double length(double x, double y, double z) {
+        return Math.sqrt(x * x + y * y + z * z);
+    }
+
+    static Equatorial radecr(Coord3D body, Coord3D earth, SkyFrame frame) {
+        double x = body.getX() - earth.getX();
+        double y = body.getY() - earth.getY();
+        double z = body.getZ() - earth.getZ();
+        double distance = length(x, y, z);
+        // First-order annual aberration from the Earth's motion during light travel.
+        double stepDays = 0.01;
+        Coord3D before = helios(Planet.EARTH, frame.centuries - stepDays / 36525);
+        Coord3D after = helios(Planet.EARTH, frame.centuries + stepDays / 36525);
+        double scale = distance * SkyFrame.LIGHT_DAYS_PER_AU / (2 * stepDays);
+        x += scale * (after.getX() - before.getX());
+        y += scale * (after.getY() - before.getY());
+        z += scale * (after.getZ() - before.getZ());
+        return frame.equatorial(atan2d(y, x), atan2d(z, Math.hypot(x, y)), distance);
     }
 
     public List<PlanetPosition> getEphemeris(Planet planet, Observatory obs, ZonedDateTime startDate, ZonedDateTime endDate, int intervalMinutes) {
@@ -124,30 +124,27 @@ public class PlanetPositionCalculator {
 
     public PlanetPosition getPosition(Planet planet, Observatory obs) {
         String siteName = planet.getName();
-        Planet earth = PlanetCatalog.byName("Earth");
+        SkyFrame frame = new SkyFrame(obs.getCurrentTime().toInstant());
+        Equatorial radec = coordinates(planet, frame);
+        Horizontal h = horizontal((frame.apparentSiderealHours(-obs.getLongitude()) - radec.raHours) * 15,
+                radec.decDegrees, obs.getLatitude());
 
-        Coord3D planet_xyz = PlanetPositionCalculator.helios(planet, obs);
-        Coord3D earth_xyz = PlanetPositionCalculator.helios(earth, obs);
-        List<Double> radec = PlanetPositionCalculator.radecr(planet_xyz, earth_xyz, obs);
-        double[] altaz = MathUtils.radtoaa(radec.get(0), radec.get(1), obs);
-
-        String ra = FormatUtils.hmdstring(radec.get(0));
-        String dec = FormatUtils.anglestring(radec.get(1), false);
-        String alt = FormatUtils.anglestring(altaz[0], false);
-        String az = FormatUtils.anglestring(altaz[1], false);
-        String dist = String.valueOf(Math.round(radec.get(2) * 1000.0) / 1000.0);
+        String ra = FormatUtils.hmdstring(radec.raHours);
+        String dec = FormatUtils.anglestring(radec.decDegrees, false);
+        String alt = FormatUtils.anglestring(h.altitudeDegrees, false);
+        String az = h.azimuthDegrees.isPresent() ? FormatUtils.anglestring(h.azimuthDegrees.getAsDouble(), false) : null;
+        String dist = String.valueOf(Math.round(radec.distance * 1000.0) / 1000.0);
 
         ZonedDateTime dayStart = DateTimeUtils.observatoryDayStart(obs);
         Observatory obsReset = obs.copy();
         obsReset.setCurrentTime(dayStart.plusHours(12));
 
-        planet_xyz = PlanetPositionCalculator.helios(planet, obsReset);
-        earth_xyz = PlanetPositionCalculator.helios(earth, obsReset);
-        double lst = DateTimeUtils.local_sidereal(obsReset);
-        radec = PlanetPositionCalculator.radecr(planet_xyz, earth_xyz, obsReset);
+        frame = new SkyFrame(obsReset.getCurrentTime().toInstant());
+        double lst = frame.apparentSiderealHours(-obs.getLongitude());
+        radec = coordinates(planet, frame);
 
-        double dblRa = radec.get(0);
-        double dblDec = radec.get(1);
+        double dblRa = radec.raHours;
+        double dblDec = radec.decDegrees;
         double UTplanet = 12.0 + dblRa - lst;
         if (UTplanet < 0.0) {
             UTplanet += 24.0;
