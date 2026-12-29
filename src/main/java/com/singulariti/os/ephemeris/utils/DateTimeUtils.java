@@ -16,10 +16,7 @@
  */
 package com.singulariti.os.ephemeris.utils;
 
-import com.singulariti.os.ephemeris.domain.Observatory;
 import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
 
 public final class DateTimeUtils {
     private DateTimeUtils() {
@@ -42,27 +39,5 @@ public final class DateTimeUtils {
         double hours = (greenwich + (longitudeDegrees == -180 ? 180 : longitudeDegrees) / 15) % 24;
         if (hours < 0) hours += 24;
         return hours == 24 ? 0 : hours;
-    }
-
-    public static double jd(Observatory obs) {
-        return julianDate(obs.getCurrentTime().toInstant());
-    }
-
-    public static double local_sidereal(Observatory obs) {
-        return localMeanSiderealHours(obs.getCurrentTime().toInstant(), -obs.getLongitude());
-    }
-
-    public static ZoneId observatoryZone(Observatory obs) {
-        return obs.getLocation().getTimeZone().toZoneId();
-    }
-
-    public static ZonedDateTime observatoryDayStart(Observatory obs) {
-        ZoneId zone = observatoryZone(obs);
-        return obs.getCurrentTime().withZoneSameInstant(zone).toLocalDate().atStartOfDay(zone);
-    }
-
-    public static ZonedDateTime timeAtHour(ZonedDateTime dayStart, double hour) {
-        long seconds = Math.round(hour * 3600.0);
-        return dayStart.toLocalDateTime().plusSeconds(seconds).atZone(dayStart.getZone());
     }
 }

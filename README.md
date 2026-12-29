@@ -1,151 +1,80 @@
 # ephemeris
-A Java port of Ephemeris calculations by Peter Hayes. Since the original JavaScript version of the code could not be 
-found, we are unable to link to it. There are a few versions available on github and a few hosted versions too. 
-This version is more or less an exact port of the original (specifically the calculations which are based on 
-Jean Meeus' calculations). This version is being provided only as a library and so does not include a front-end.
 
-The code provides calculators for determining the positions of the Sun, Moon, Planets and several stars as viewed from 
-a particular position on Earth. Dates and event times use `ZonedDateTime`; rise, set, transit and twilight events are
-returned in the observatory's time zone.
+Calculate Sun, Moon, planet and fixed star positions offline in Java.
+Sun, Moon and planet calculators also return events for a local date.
 
-### Github repo of the JS version
+Use JDK 17 for [building and testing](AGENTS.md). The library targets Java 8.
+Run [Application](src/main/java/com/singulariti/os/ephemeris/Application.java)
+with `./gradlew --no-daemon run`.
 
-[clicktrend/ephemeris](https://github.com/clicktrend/ephemeris)
+## Migrating callers
 
-### Hosted versions
+This release breaks source and binary compatibility. Replace the old calls
+and recompile. No compatibility layer is included.
 
-[Stargazing](http://www.stargazing.net/mas/hayes/ephemeris.html)
+| Old usage | Replacement |
+| --- | --- |
+| `Place`, `Pole`, `TimeZone`, mutable `Observatory` | `Location` with signed decimal degrees (north and east positive) and a required `ZoneId`. Supply time separately. |
+| `getPosition` and formatted strings | `position` at an `Instant`. Read numeric fields and format in the caller. |
+| `getEphemeris` and integer minutes | `sample` with start and end instants and a positive `Duration`. |
+| Paired rise and set getters on positions | `events` for a `LocalDate`. Read each period and its ordered events. |
 
-# Building the code
+### Positions and sampling
 
-./gradlew build
+```java
+import com.singulariti.os.ephemeris.*;
+import com.singulariti.os.ephemeris.domain.*;
+import com.singulariti.os.ephemeris.utils.StarCatalog;
+import java.time.*;
+import java.util.List;
 
-Run the tests only:
+class Example {
+    public static void main(String[] args) {
+        Location site = new Location(50.0755, 14.4378, ZoneId.of("Europe/Prague"));
+        Instant start = Instant.parse("2026-03-29T12:00:00Z");
+        SunPositionCalculator sun = new SunPositionCalculator();
+        SunPosition position = sun.position(site, start);
+        System.out.println(position.getAltitudeDegrees());
+        position.getAzimuthDegrees().ifPresent(System.out::println);
 
-./gradlew test
+        List<SunPosition> samples = sun.sample(site, start,
+                start.plus(Duration.ofHours(1)), Duration.ofMinutes(10));
+        MoonPosition moon = new MoonPositionCalculator().position(site, start);
+        PlanetPosition mars = new PlanetPositionCalculator().position(site, start, Planet.MARS);
+        Star sirius = StarCatalog.byName("Sirius");
+        StarPosition star = new StarPositionCalculator().position(site, start, sirius);
 
-Run the sample application:
-
-./gradlew run
-
-# Testing
-
-Run the full test suite locally with:
-
-```bash
-mvn test
+        DailyEvents day = sun.events(site, LocalDate.of(2026, 3, 29));
+        for (DailyEvents.Period period : day.getPeriods()) {
+            System.out.println(period.getInitiallyAbove());
+            System.out.println(period.getStatuses());
+            for (DailyEvents.Event event : period.getEvents()) {
+                System.out.println(event.getInstant().atZone(day.getZone()) + " "
+                        + event.getKind() + " " + event.getThreshold());
+            }
+        }
+    }
+}
 ```
 
-Generate a local coverage report with:
+All four calculators support `sample`. The example gives seven samples.
+For a planet or star, pass the target last. Earth cannot be a target.
+Stars support positions and sampling only. An undefined azimuth gives
+an empty `OptionalDouble`.
 
-```bash
-mvn verify
-```
+### Reading daily events
 
-The JaCoCo HTML report is written to `target/site/jacoco/index.html` after a successful `verify` run.
+Moon calls use the same arguments as Sun calls. For planets use
+`events(site, date, Planet.MARS)`. A transit has an empty threshold.
+Check `day.getStatus()` for `SKIPPED_DATE`. On other dates, read every
+period, even if it has no events. Start from its own initial states.
 
-## Contributor Notes
+See [astronomy calculations](docs/agents/curated/astronomy-calculations-spec.md)
+for time, frames, status meanings and limits. See
+[Reference Tests](docs/agents/curated/reference-tests-spec.md) for offline checks.
 
-Tests in this project are intended to lock down public behavior without changing the astronomy algorithms.
+## Origin and license
 
-- Prefer deterministic tests with fixed dates, times, and observatory locations.
-- Test public APIs and observable contracts before internal implementation details.
-- Use exact assertions for stable formatting and lookup behavior, and tolerances for numeric calculations where needed.
-- Favor small unit tests for utilities and targeted integration-style tests for calculators.
-- Keep coverage reporting informational for now; no minimum threshold is enforced.
-
-# Usage
-
-Sample code below shows how you can use each of the calculators to generate the Ephemeris.
-
-## Observatory
-
-The location on Earth from where you want to view the astronomical body
-
-~~~~
-
-// Create an instance of the observatory
-double latitude = 13.0068;
-double longitude = 76.0996;
-
-ZoneId observatoryZone = ZoneId.of("Asia/Kolkata");
-ZonedDateTime time = ZonedDateTime.of(2017, 11, 7, 0, 0, 0, 0, observatoryZone);
-
-Place place = new Place("Hassan", latitude, Pole.NORTH, longitude, Pole.EAST, TimeZone.getTimeZone("Asia/Kolkata"), "", "");
-Observatory hassan = new Observatory(place, time); //observatory is a place at a specific time
-
-~~~~
-
-## Sun Position
-
-Calculating position of the sun as viewed from the Observatory
-
-~~~~
-
-// Create an instance of the Sun position calculator
-SunPositionCalculator solarCalc = new SunPositionCalculator();
-SunPosition sunPosition = solarCalc.getPosition(hassan);
-
-sunPosition.getRiseTime(); //ZonedDateTime rise time in the observatory zone
-sunPosition.getSetTime(); //ZonedDateTime set time in the observatory zone
-sunPosition.getRiseSetStatus(); //Status for normal or no-event cases
-sunPosition.getAzimuth(); //Azimuth
-sunPosition.getAltitude(); //Elevation
-
-~~~~
-
-There's a convenience method to generate the Ephemeris for a period.
-
-~~~~
-
-int timeIntervalInMinutes = 10; //Positions to be calculated every 10 minutes from the start time
-ZonedDateTime anotherTime = ZonedDateTime.of(2017, 11, 8, 0, 0, 0, 0, observatoryZone);
-List<SunPosition> ephemerides = sun.getEphemeris(obs, time, anotherTime, timeIntervalInMinutes);
-
-~~~~
-
-## Moon Position
-
-Calculating position of the moon as viewed from the Observatory
-
-~~~~
-
-MoonPositionCalculator lunarCalc = new MoonPositionCalculator();
-MoonPosition moonPosition = lunarCalc.getPosition(hassan);
-
-~~~~
-
-You can generate the Ephemeris with a specified interval as with the SunCalculator.
-
-## Planet Position
-
-Calculating position of a planet as viewed from the Observatory
-
-~~~~
-
-PlanetPositionCalculator planetCalc = new PlanetPositionCalculator();
-Planet mars = PlanetCatalog.byName("Mars");
-PlanetPosition marsPosition = planetCalc.getPosition(mars, hassan);
-
-~~~~
-
-The Ephemeris can be generated as with the SunCalculator.
-
-## Star Position
-
-Calculating the position of a Star as viewed from the Observatory
-
-~~~~
-
-StarCalculator starCalculator = new StarCalculator();
-Star casA = StarCatalog.byIdAndConstellation("a", "cas");
-StarPosition casAPosition = starCalc.getPosition(casA, hassan);
-
-~~~~
-
-The Ephemeris can be generated as with the SunCalculator.
-
-
-# License
-
-This project is licensed under the terms of the Apache 2 license.
+Based on Peter Hayes' JavaScript Ephemeris and Jean Meeus' calculations.
+Related [JavaScript version](https://github.com/clicktrend/ephemeris).
+[Apache License 2.0](LICENSE).

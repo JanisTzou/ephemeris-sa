@@ -6,6 +6,10 @@ Run from the repository root with JDK 17.
 - One test class — `./gradlew --no-daemon test --tests '*SunPositionCalculatorTest'`
 - Build and tests — `./gradlew --no-daemon build`
 
+# Library
+
+- [Usage, migration and runnable sample](README.md)
+
 # Specifications
 
 - [Reference Tests](docs/agents/curated/reference-tests-spec.md)

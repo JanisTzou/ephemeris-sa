@@ -16,48 +16,12 @@
  */
 package com.singulariti.os.ephemeris.utils;
 
-import com.singulariti.os.ephemeris.domain.Observatory;
-import com.singulariti.os.ephemeris.domain.Place;
-import com.singulariti.os.ephemeris.domain.Pole;
 import java.time.Instant;
-import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.util.TimeZone;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
 
 public class DateTimeUtilsTest {
-
-    @Test
-    public void julianDateUsesInstant() {
-        Observatory obs = observatory(ZonedDateTime.of(2000, 1, 1, 12, 0, 0, 0, ZoneId.of("UTC")));
-
-        assertEquals(2451545.0, DateTimeUtils.jd(obs), 0.0000001);
-    }
-
-    @Test
-    public void julianDateIsIndependentOfInputZoneForSameInstant() {
-        ZonedDateTime utc = ZonedDateTime.of(2000, 1, 1, 12, 0, 0, 0, ZoneId.of("UTC"));
-        ZonedDateTime kolkata = utc.withZoneSameInstant(ZoneId.of("Asia/Kolkata"));
-
-        assertEquals(DateTimeUtils.jd(observatory(utc)), DateTimeUtils.jd(observatory(kolkata)), 0.0000001);
-    }
-
-    @Test
-    public void observatoryZoneAndDayStartUseObservatoryTimeZone() {
-        Observatory obs = observatory(ZonedDateTime.of(2024, 6, 1, 4, 45, 0, 0, ZoneId.of("UTC")));
-
-        assertEquals(ZoneId.of("Asia/Kolkata"), DateTimeUtils.observatoryZone(obs));
-        assertEquals(ZonedDateTime.of(2024, 6, 1, 0, 0, 0, 0, ZoneId.of("Asia/Kolkata")), DateTimeUtils.observatoryDayStart(obs));
-    }
-
-    @Test
-    public void timeAtHourRoundsToNearestSecond() {
-        ZonedDateTime dayStart = ZonedDateTime.of(2024, 6, 1, 0, 0, 0, 0, ZoneId.of("UTC"));
-
-        assertEquals(ZonedDateTime.of(2024, 6, 1, 1, 14, 2, 0, ZoneId.of("UTC")), DateTimeUtils.timeAtHour(dayStart, 1.2339));
-    }
 
     @Test
     public void julianDaysAcrossCalendarBoundaries() {
@@ -71,11 +35,5 @@ public class DateTimeUtilsTest {
             assertEquals(pair[0] + " next UTC midnight", DateTimeUtils.julianDate(start) + 1,
                     DateTimeUtils.julianDate(end), 0);
         }
-    }
-
-    private Observatory observatory(ZonedDateTime time) {
-        Place place = new Place("Hassan", 13.0068, Pole.NORTH, 76.0996, Pole.EAST,
-                TimeZone.getTimeZone("Asia/Kolkata"), "", "");
-        return new Observatory(place, time);
     }
 }

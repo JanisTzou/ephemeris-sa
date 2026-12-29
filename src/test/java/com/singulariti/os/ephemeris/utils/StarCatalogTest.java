@@ -30,6 +30,13 @@ public class StarCatalogTest {
     public ExpectedException thrown = ExpectedException.none();
 
     @Test
+    public void catalogAnglesAcceptDegreesMinutesAndSeconds() {
+        assertEquals("Degrees", 42, StarCatalog.parseAngle("42"), 0);
+        assertEquals("Minutes", 12.5, StarCatalog.parseAngle("12:30"), 0);
+        assertEquals("Seconds", 12.5, StarCatalog.parseAngle("12:30:00"), 0);
+    }
+
+    @Test
     public void byNameReturnsStarForCanonicalName() {
         Star star = StarCatalog.byName("Polaris");
 

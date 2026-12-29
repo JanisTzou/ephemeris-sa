@@ -23,9 +23,9 @@ import java.util.stream.Collectors;
  *
  * @author John
  */
-public class CollectionUtils {
+final class CollectionUtils {
 
-    public static <T> Collector<T, ?, T> singletonCollector() {
+    static <T> Collector<T, ?, T> singletonCollector() {
         return Collectors.collectingAndThen(
                 Collectors.toList(),
                 list -> {

@@ -1,8 +1,8 @@
 # Reference gate before production changes
 
 At f6020f81, the strict run found 1,263 mismatched fields and 618 missing
-interface entries. [Temporary ledger](../../../src/test/resources/astronomy/legacy.tsv)
-names every case, field, owning phase and reason. Inspect the original deltas
+interface entries. The temporary ledger at
+`56352f8:src/test/resources/astronomy/legacy.tsv` names every case, field, owning phase and reason. Inspect the original deltas
 at the phase 2 commit with
 
 ```sh

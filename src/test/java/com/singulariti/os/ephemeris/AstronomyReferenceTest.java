@@ -1,7 +1,11 @@
 package com.singulariti.os.ephemeris;
 
 import com.singulariti.os.ephemeris.domain.*;
+import com.singulariti.os.ephemeris.utils.CatalogInputs;
+import com.singulariti.os.ephemeris.utils.DateTimeUtils;
+import com.singulariti.os.ephemeris.utils.MathUtils;
 import com.singulariti.os.ephemeris.utils.PlanetCatalog;
+import com.singulariti.os.ephemeris.utils.StarCatalog;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -26,12 +30,12 @@ public class AstronomyReferenceTest {
         Map<String, String[]> sites = new HashMap<>();
         for (String[] site : rows("sites")) sites.put(site[0], site);
         for (String[] c : rows("controls")) {
-            Double actual = LegacyReference.control(c[1], c[2], sites);
+            Double actual = control(c[1], c[2], sites);
             double period = c[1].equals("LMST") ? 24 : c[1].equals("AZ") ? 360 : 0;
             check.numeric(c[0] + "." + c[1], c[3], actual, parseDouble(c[6]), period);
         }
         List<String[]> stars = rows("stars");
-        check.exact("catalog.size", stars.size(), LegacyReference.size());
+        check.exact("catalog.size", stars.size(), StarCatalog.getStars().size());
         for (String[] star : stars) catalog(star);
         for (String[] p : rows("positions")) position(p, sites.get(p[2]));
         for (String[] d : rows("days")) day(d, sites.get(d[2]));
@@ -39,20 +43,44 @@ public class AstronomyReferenceTest {
         assertTrue("Reference mismatches " + check.errors, check.errors.isEmpty());
     }
 
+    private static Double control(String quantity, String input, Map<String, String[]> sites) {
+        String[] parts = input.split(",");
+        switch (quantity) {
+            case "SEX": return CatalogInputs.parseAngle(input);
+            case "JD": return DateTimeUtils.julianDate(Instant.parse(input));
+            case "LMST":
+                String[] site = sites.get(parts[0]);
+                return DateTimeUtils.localMeanSiderealHours(Instant.parse(parts[1]), parseDouble(site[2]));
+            case "ALT":
+            case "AZ":
+            case "AZ_ABSENT":
+                MathUtils.Horizontal h = MathUtils.horizontal(parseDouble(parts[0]), parseDouble(parts[1]),
+                        parseDouble(parts[2]));
+                if (quantity.equals("ALT")) return h.altitudeDegrees;
+                return h.azimuthDegrees.isPresent() ? h.azimuthDegrees.getAsDouble() : null;
+            default:
+                SkyFrame frame = new SkyFrame(Instant.parse(input));
+                switch (quantity) {
+                    case "EOT": return SunPositionCalculator.equationOfTimeMinutes(frame);
+                    case "dpsi": return frame.nutationLongitude;
+                    case "deps": return frame.nutationObliquity;
+                    case "obliquity": return frame.meanObliquity;
+                    default: throw new AssertionError("Unknown control " + quantity);
+                }
+        }
+    }
+
     private void catalog(String[] expected) {
         String id = expected[0];
-        String[] star = LegacyReference.catalog(id);
-        String[] fields = {"designation", "constellation", "name", "ra", "dec", "magnitude", "type", "spectrum"};
-        for (int i = 0; i < fields.length; i++) {
-            String key = id + "." + fields[i];
-            if (i == 3 || i == 4) {
-                double scale = i == 3 ? 15 : 1;
-                check.numeric(key, Double.toString(scale * parseDouble(expected[i + 1])),
-                        scale * parseDouble(star[i]), limit("Star.catalog_deg"), i == 3 ? 360 : 0);
-            } else {
-                check.exact(key, expected[i + 1], star[i]);
-            }
-        }
+        Star star = CatalogInputs.star(id);
+        check.exact(id + ".designation", expected[1], star.getId());
+        check.exact(id + ".constellation", expected[2], star.getConstellation());
+        check.exact(id + ".name", expected[3], star.getTraditionalName());
+        check.numeric(id + ".ra", expected[4], star.getRightAscensionHours(), limit("Star.catalog_deg") / 15, 24);
+        check.numeric(id + ".dec", expected[5], star.getDeclinationDegrees(), limit("Star.catalog_deg"), 0);
+        check.exact(id + ".magnitude", parseDouble(expected[6]), star.getMagnitude());
+        check.exact(id + ".type", expected[7], star.getType());
+        check.exact(id + ".spectrum", expected[8], star.getSpec());
     }
 
     private Position observe(String body, Location location, Instant t) {
@@ -61,7 +89,7 @@ public class AstronomyReferenceTest {
             case "Moon": return new MoonPositionCalculator().position(location, t);
             default:
                 if (body.startsWith("star-")) {
-                    Star star = LegacyReference.star(body);
+                    Star star = CatalogInputs.star(body);
                     StarPosition p = new StarPositionCalculator().position(location, t, star);
                     assertSame(body + " catalog identity", star, p.getStar());
                     return p;
@@ -245,7 +273,7 @@ public class AstronomyReferenceTest {
             case "Sun": return new SunPositionCalculator().sample(location, start, end, step);
             case "Moon": return new MoonPositionCalculator().sample(location, start, end, step);
             case "Mars": return new PlanetPositionCalculator().sample(location, start, end, step, Planet.MARS);
-            default: return new StarPositionCalculator().sample(location, start, end, step, LegacyReference.star(body));
+            default: return new StarPositionCalculator().sample(location, start, end, step, CatalogInputs.star(body));
         }
     }
 }

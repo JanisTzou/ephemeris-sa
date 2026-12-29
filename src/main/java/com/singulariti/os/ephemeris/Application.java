@@ -53,7 +53,8 @@ public class Application {
     private static void print(String body, DailyEvents day) {
         System.out.println(body + "  " + day.getDate() + "  " + day.getZone() + "  " + day.getStatus());
         for (DailyEvents.Period p : day.getPeriods()) {
-            System.out.println(p.getStart() + " to " + p.getEnd() + "  " + p.getStatuses());
+            System.out.println(p.getStart() + " to " + p.getEnd() + "  initially above " + p.getInitiallyAbove()
+                    + "  " + p.getStatuses());
             for (DailyEvents.Event event : p.getEvents()) {
                 System.out.println(event.getInstant().atZone(day.getZone()) + "  "
                         + event.getThreshold().map(t -> t + "  ").orElse("") + event.getKind());

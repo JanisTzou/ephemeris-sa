@@ -17,7 +17,6 @@
 package com.singulariti.os.ephemeris;
 
 import com.singulariti.os.ephemeris.domain.Location;
-import com.singulariti.os.ephemeris.domain.Coord3D;
 import com.singulariti.os.ephemeris.domain.DailyEvents;
 import com.singulariti.os.ephemeris.domain.DailyEvents.Threshold;
 import com.singulariti.os.ephemeris.domain.Planet;

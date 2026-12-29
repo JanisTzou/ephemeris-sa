@@ -17,7 +17,6 @@
 package com.singulariti.os.ephemeris;
 
 import com.singulariti.os.ephemeris.domain.Location;
-import com.singulariti.os.ephemeris.domain.Coord3D;
 import com.singulariti.os.ephemeris.domain.DailyEvents;
 import com.singulariti.os.ephemeris.domain.Planet;
 import com.singulariti.os.ephemeris.domain.PlanetPosition;
@@ -49,8 +48,8 @@ public class PlanetPositionCalculator {
         double delay = 0;
         for (int i = 0; i < 6; i++) {
             Coord3D body = helios(planet, t - delay / 36525);
-            double distance = length(body.getX() - earth.getX(), body.getY() - earth.getY(),
-                    body.getZ() - earth.getZ());
+            double distance = length(body.x - earth.x, body.y - earth.y,
+                    body.z - earth.z);
             double next = distance * SkyFrame.LIGHT_DAYS_PER_AU;
             if (Math.abs(next - delay) < 1e-10) return radecr(body, earth, frame);
             delay = next;
@@ -93,18 +92,18 @@ public class PlanetPositionCalculator {
     }
 
     static Equatorial radecr(Coord3D body, Coord3D earth, SkyFrame frame) {
-        double x = body.getX() - earth.getX();
-        double y = body.getY() - earth.getY();
-        double z = body.getZ() - earth.getZ();
+        double x = body.x - earth.x;
+        double y = body.y - earth.y;
+        double z = body.z - earth.z;
         double distance = length(x, y, z);
         // First-order annual aberration from the Earth's motion during light travel.
         double stepDays = 0.01;
         Coord3D before = helios(Planet.EARTH, frame.centuries - stepDays / 36525);
         Coord3D after = helios(Planet.EARTH, frame.centuries + stepDays / 36525);
         double scale = distance * SkyFrame.LIGHT_DAYS_PER_AU / (2 * stepDays);
-        x += scale * (after.getX() - before.getX());
-        y += scale * (after.getY() - before.getY());
-        z += scale * (after.getZ() - before.getZ());
+        x += scale * (after.x - before.x);
+        y += scale * (after.y - before.y);
+        z += scale * (after.z - before.z);
         return frame.equatorial(atan2d(y, x), atan2d(z, Math.hypot(x, y)), distance);
     }
 

@@ -149,8 +149,17 @@ public class StarCatalog {
 
     private static Star entry(String id, String constellation, String name, String ra, String dec,
                               String magnitude, String type, String spectrum) {
-        return new Star(id, constellation, name, FormatUtils.parseCol(ra), FormatUtils.parseCol(dec),
+        return new Star(id, constellation, name, parseAngle(ra), parseAngle(dec),
                 Integer.parseInt(magnitude) / 100.0, type, spectrum);
+    }
+
+    static double parseAngle(String value) {
+        String[] parts = value.split(":", -1);
+        if (parts.length > 3) throw new IllegalArgumentException("Invalid sexagesimal angle");
+        double degrees = Double.parseDouble(parts[0]);
+        double minutes = parts.length > 1 ? Double.parseDouble(parts[1]) : 0;
+        double seconds = parts.length > 2 ? Double.parseDouble(parts[2]) : 0;
+        return Math.copySign(Math.abs(degrees) + minutes / 60 + seconds / 3600, degrees);
     }
 
     private StarCatalog() {

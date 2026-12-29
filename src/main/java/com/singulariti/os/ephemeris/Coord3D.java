@@ -14,36 +14,16 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package com.singulariti.os.ephemeris.domain;
+package com.singulariti.os.ephemeris;
 
-/**
- *
- * @author John
- */
-public enum Pole {
-    NORTH(0),
-    SOUTH(1),
-    EAST(1),
-    WEST(0);
+final class Coord3D {
+    final double x;
+    final double y;
+    final double z;
 
-    private final int val;
-
-    private Pole(int val) {
-        this.val = val;
+    Coord3D(double x, double y, double z) {
+        this.x = x;
+        this.y = y;
+        this.z = z;
     }
-
-    public int getVal() {
-        return val;
-    }
-
-    public static Pole byValue(int val) {
-        for (Pole p : values()) {
-            if (p.getVal() == val) {
-                return p;
-            }
-        }
-
-        return null;
-    }
-
 }

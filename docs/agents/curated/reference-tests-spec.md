@@ -1,11 +1,15 @@
 # Reference Tests
 
-A Reference Test compares a public calculation with independent, frozen evidence.
+A Reference Test compares a public result or a numerical control with
+independent frozen evidence.
 It runs offline. Use the JUnit suffix `ReferenceTest`. Unit tests of validation,
 immutability, analytic functions and comparisons to earlier output serve other purposes.
 
 Run the comparisons from the repository root with
 `./gradlew --no-daemon test --tests '*ReferenceTest' --rerun-tasks`.
+
+`AstronomyReferenceTest` covers the public calculators, catalog and controls.
+`TimeReferenceTest` also checks the civil periods and elapsed samples directly.
 
 ## Evidence
 

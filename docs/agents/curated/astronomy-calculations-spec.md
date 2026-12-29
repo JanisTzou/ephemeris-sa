@@ -1,7 +1,7 @@
 # Astronomy calculation conventions
 
-These conventions define the [independent references](reference-tests-spec.md).
-They do not certify a particular implementation.
+Use these rules to interpret [calculator results](../../../README.md).
+[Reference Tests](reference-tests-spec.md) check them against independent data.
 
 ## Time and position
 
@@ -75,7 +75,7 @@ unobstructed level horizon. The exact constants and units are in
 
 A crossing changes side. A touch does not. Check extrema between samples.
 Two crossings can occur in one hour, as in `Sun-tromso-2026-05-18`.
-Keep repeated events and their original offsets.
+Keep each occurrence as an instant. Use the date’s zone to recover its offset.
 
 Determine state just before each period independently. Apply any crossing
 at its start once. In `Sun-casey-2010-03-04` nautical dusk falls outside
