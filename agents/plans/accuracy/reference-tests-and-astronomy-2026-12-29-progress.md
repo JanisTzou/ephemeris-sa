@@ -6,3 +6,4 @@
 - [x] Phase 4: Correct numeric astronomy and catalog inputs
 - [x] Phase 5: Publish numeric positions and sampling
 - [x] Phase 6: Deliver complete daily solar events
+- [x] Phase 7: Deliver complete daily Moon events

@@ -16,42 +16,37 @@
  */
 package com.singulariti.os.ephemeris;
 
-import com.singulariti.os.ephemeris.domain.RiseSetTimes;
-import com.singulariti.os.ephemeris.domain.Observatory;
-import com.singulariti.os.ephemeris.domain.Place;
-import com.singulariti.os.ephemeris.domain.Pole;
+import com.singulariti.os.ephemeris.domain.DailyEvents;
+import com.singulariti.os.ephemeris.domain.DailyEvents.Period;
+import com.singulariti.os.ephemeris.domain.Location;
 import com.singulariti.os.ephemeris.domain.RiseSetStatus;
+import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.util.TimeZone;
 import org.junit.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
-import static org.junit.Assert.assertNotNull;
+import static com.singulariti.os.ephemeris.domain.DailyEvents.Threshold.HORIZON;
+import static org.junit.Assert.*;
 
 public class MoonPositionCalculatorTest {
-
     private final MoonPositionCalculator calculator = new MoonPositionCalculator();
+    private final Location site = new Location(13.0068, 76.0996, ZoneId.of("Asia/Kolkata"));
+    private final LocalDate date = LocalDate.of(2017, 11, 7);
 
     @Test
-    public void usesObservatoryZoneForEvents() {
-        ZonedDateTime time = ZonedDateTime.of(2017, 11, 7, 0, 0, 0, 0, ZoneId.of("UTC"));
-        Observatory obs = observatory(time);
-
-        RiseSetTimes position = calculator.moonrise(obs);
-
-        assertEquals(RiseSetStatus.NORMAL, position.getStatus());
-        assertNotNull(position.getRise());
-        assertNotNull(position.getSet());
-        assertEquals(ZoneId.of("Asia/Kolkata"), position.getRise().getZone());
-        assertEquals(ZoneId.of("Asia/Kolkata"), position.getSet().getZone());
-        assertFalse(position.getRise().equals(position.getSet()));
+    public void usesLocationZoneForEvents() {
+        DailyEvents day = calculator.events(site, date);
+        assertEquals("Hassan zone", site.getZone(), day.getZone());
+        Period period = day.getPeriods().get(0);
+        assertEquals("Both crossing directions", RiseSetStatus.NORMAL, period.getStatuses().get(HORIZON));
+        assertEquals("Hassan crossing count", 2, period.getEvents().size());
+        for (DailyEvents.Event event : period.getEvents()) {
+            assertEquals("Hassan local date", date, event.getInstant().atZone(day.getZone()).toLocalDate());
+        }
     }
 
-    private Observatory observatory(ZonedDateTime time) {
-        Place place = new Place("Hassan", 13.0068, Pole.NORTH, 76.0996, Pole.EAST,
-                TimeZone.getTimeZone("Asia/Kolkata"), "", "");
-        return new Observatory(place, time);
+    @Test
+    public void inputsRequired() {
+        assertThrows("location", NullPointerException.class, () -> calculator.events(null, date));
+        assertThrows("date", NullPointerException.class, () -> calculator.events(site, null));
     }
 }

@@ -65,16 +65,10 @@ final class LegacyReference {
         ZoneId zone = ZoneId.of(site[3]);
         Observatory obs = observer(site, date.atStartOfDay(zone).toInstant(), zone);
         Day day = new Day();
-        switch (body) {
-            case "Moon":
-                pair(day, "H", new MoonPositionCalculator().moonrise(obs));
-                break;
-            default:
-                PlanetPositionCalculator.PlanetEvents p =
-                        new PlanetPositionCalculator().events(PlanetCatalog.byName(body), obs);
-                pair(day, "H", p);
-                if (p.transit != null) day.events.add(new Event("T", p.transit.toOffsetDateTime()));
-        }
+        PlanetPositionCalculator.PlanetEvents p =
+                new PlanetPositionCalculator().events(PlanetCatalog.byName(body), obs);
+        pair(day, "H", p);
+        if (p.transit != null) day.events.add(new Event("T", p.transit.toOffsetDateTime()));
         day.events.sort(Comparator.comparing(e -> e.time.toInstant()));
         return day;
     }

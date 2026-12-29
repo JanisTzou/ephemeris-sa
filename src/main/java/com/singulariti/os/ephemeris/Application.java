@@ -24,6 +24,7 @@ import com.singulariti.os.ephemeris.domain.Star;
 import com.singulariti.os.ephemeris.utils.StarCatalog;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.List;
 import java.util.Locale;
@@ -32,15 +33,18 @@ public class Application {
     public static void main(String[] args) {
         Location site = new Location(13.0068, 76.0996, ZoneId.of("Asia/Kolkata"));
         Instant start = Instant.parse("2017-11-06T18:30:00Z");
+        LocalDate date = start.atZone(site.getZone()).toLocalDate();
         Instant end = start.plus(Duration.ofHours(1));
         Duration step = Duration.ofMinutes(10);
         Star star = StarCatalog.byIdAndConstellation("a", "cas");
 
         SunPositionCalculator sun = new SunPositionCalculator();
         print("Sun", sun.sample(site, start, end, step));
-        print("Sun", sun.events(site, start.atZone(site.getZone()).toLocalDate()));
+        print("Sun", sun.events(site, date));
         print("Mars", new PlanetPositionCalculator().sample(site, start, end, step, Planet.MARS));
-        print("Moon", new MoonPositionCalculator().sample(site, start, end, step));
+        MoonPositionCalculator moon = new MoonPositionCalculator();
+        print("Moon", moon.sample(site, start, end, step));
+        print("Moon", moon.events(site, date));
         print(star.getTraditionalName(), new StarPositionCalculator().sample(site, start, end, step, star));
     }
 

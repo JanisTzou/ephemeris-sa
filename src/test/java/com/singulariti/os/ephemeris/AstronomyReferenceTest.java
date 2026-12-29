@@ -142,6 +142,10 @@ public class AstronomyReferenceTest {
             }
             return;
         }
+        if (d[1].equals("Moon")) {
+            verifyDay(id, date, zone, d[4], new MoonPositionCalculator().events(location(site, zone), date));
+            return;
+        }
         if (d[4].equals("SKIPPED_DATE")) {
             assertNotEquals(id + " cannot be supplied by observation instant",
                     date, date.atStartOfDay(zone).toLocalDate());

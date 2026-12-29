@@ -216,115 +216,6 @@ Mercury-southcircle-2030-12-21	2.date	8	neighbor date
 Mercury-southcircle-2030-12-21	periods	8	no bounds or starting states
 Mercury-sydney-2010-06-21	periods	8	no bounds or starting states
 Mercury-sydney-2010-06-21	0.seconds,2.seconds	8	planet timing
-Moon-apia-2011-12-29	periods	7	no bounds or starting states
-Moon-apia-2011-12-30	skipped	7	no skipped date
-Moon-apia-2011-12-31	periods	7	no bounds or starting states
-Moon-casey-2010-03-03	periods	7	no bounds or starting states
-Moon-casey-2010-03-04	periods	7	no bounds or starting states
-Moon-casey-2010-03-04	splitStatus	7	no split status
-Moon-casey-2010-03-05	periods	7	no bounds or starting states
-Moon-casey-2010-03-05	splitStatus	7	no split status
-Moon-casey-2010-03-05	0.seconds,1.seconds	7	transition day timing
-Moon-casey-2010-03-06	periods	7	no bounds or starting states
-Moon-casey-test-2010-03-04	periods	7	no bounds or starting states
-Moon-casey-test-2010-03-04	splitStatus	7	no split status
-Moon-casey-test-2010-03-05	periods	7	no bounds or starting states
-Moon-casey-test-2010-03-05	splitStatus	7	no split status
-Moon-casey-test-2010-03-05	count	7	pair count
-Moon-casey-test-2010-03-05	1.seconds	7	transition day timing
-Moon-chatham-2026-04-04	periods	7	no bounds or starting states
-Moon-chatham-2026-04-05	periods	7	no bounds or starting states
-Moon-chatham-2026-04-05	0.seconds,1.seconds	7	transition day timing
-Moon-chatham-2026-04-06	periods	7	no bounds or starting states
-Moon-chatham-2026-09-26	periods	7	no bounds or starting states
-Moon-chatham-2026-09-27	periods	7	no bounds or starting states
-Moon-chatham-2026-09-27	0.seconds,1.seconds	7	transition day timing
-Moon-chatham-2026-09-28	periods	7	no bounds or starting states
-Moon-howe-2026-04-04	periods	7	no bounds or starting states
-Moon-howe-2026-04-05	periods	7	no bounds or starting states
-Moon-howe-2026-04-05	0.seconds	7	transition day timing
-Moon-howe-2026-04-06	periods	7	no bounds or starting states
-Moon-howe-2026-10-03	periods	7	no bounds or starting states
-Moon-howe-2026-10-04	periods	7	no bounds or starting states
-Moon-howe-2026-10-05	periods	7	no bounds or starting states
-Moon-kathmandu-2026-03-29	periods	7	no bounds or starting states
-Moon-kiritimati-2026-03-29	periods	7	no bounds or starting states
-Moon-kiritimati-2050-06-21	periods	7	no bounds or starting states
-Moon-kolkata-2026-03-29	periods	7	no bounds or starting states
-Moon-london-2024-10-26	periods	7	no bounds or starting states
-Moon-london-2024-10-27	periods	7	no bounds or starting states
-Moon-london-2024-10-27	0.seconds,1.seconds	7	transition day timing
-Moon-london-2024-10-28	periods	7	no bounds or starting states
-Moon-longyearbyen-2024-01-02	periods	7	no bounds or starting states
-Moon-longyearbyen-2024-01-03	periods	7	no bounds or starting states
-Moon-longyearbyen-2024-01-04	periods	7	no bounds or starting states
-Moon-longyearbyen-2024-01-05	periods	7	no bounds or starting states
-Moon-longyearbyen-2024-01-06	periods	7	no bounds or starting states
-Moon-longyearbyen-2024-01-07	periods	7	no bounds or starting states
-Moon-longyearbyen-2024-01-15	periods	7	no bounds or starting states
-Moon-longyearbyen-2024-01-16	periods	7	no bounds or starting states
-Moon-longyearbyen-2024-01-17	periods	7	no bounds or starting states
-Moon-longyearbyen-2024-01-18	periods	7	no bounds or starting states
-Moon-longyearbyen-2024-01-19	periods	7	no bounds or starting states
-Moon-longyearbyen-2024-01-20	periods	7	no bounds or starting states
-Moon-longyearbyen-2026-12-21	periods	7	no bounds or starting states
-Moon-north-2026-06-21	periods	7	no bounds or starting states
-Moon-northcircle-2040-03-20	periods	7	no bounds or starting states
-Moon-ny-2020-09-22	periods	7	no bounds or starting states
-Moon-ny-2023-03-11	periods	7	no bounds or starting states
-Moon-ny-2023-03-12	H.status,count	7	24 hours
-Moon-ny-2023-03-12	periods	7	no bounds or starting states
-Moon-ny-2023-03-12	0.seconds	7	transition day timing
-Moon-ny-2023-03-13	periods	7	no bounds or starting states
-Moon-ny-2023-11-04	periods	7	no bounds or starting states
-Moon-ny-2023-11-05	H.status,count	7	24 hours
-Moon-ny-2023-11-05	periods	7	no bounds or starting states
-Moon-ny-2023-11-05	0.seconds	7	transition day timing
-Moon-ny-2023-11-06	periods	7	no bounds or starting states
-Moon-phoenix-2026-03-29	periods	7	no bounds or starting states
-Moon-prague-2024-03-30	periods	7	no bounds or starting states
-Moon-prague-2024-03-31	periods	7	no bounds or starting states
-Moon-prague-2024-03-31	1.seconds	7	transition day timing
-Moon-prague-2024-04-01	periods	7	no bounds or starting states
-Moon-prague-2024-10-26	periods	7	no bounds or starting states
-Moon-prague-2024-10-27	periods	7	no bounds or starting states
-Moon-prague-2024-10-27	1.seconds	7	transition day timing
-Moon-prague-2024-10-28	periods	7	no bounds or starting states
-Moon-prague-2026-03-28	periods	7	no bounds or starting states
-Moon-prague-2026-03-29	periods	7	no bounds or starting states
-Moon-prague-2026-03-29	0.seconds,1.seconds	7	transition day timing
-Moon-prague-2026-03-30	periods	7	no bounds or starting states
-Moon-prague-2026-10-24	periods	7	no bounds or starting states
-Moon-prague-2026-10-25	periods	7	no bounds or starting states
-Moon-prague-2026-10-25	0.seconds,1.seconds	7	transition day timing
-Moon-prague-2026-10-26	periods	7	no bounds or starting states
-Moon-santiago-2026-09-05	periods	7	no bounds or starting states
-Moon-santiago-2026-09-06	periods	7	no bounds or starting states
-Moon-santiago-2026-09-07	periods	7	no bounds or starting states
-Moon-singapore-2000-03-20	periods	7	no bounds or starting states
-Moon-south-2026-12-21	periods	7	no bounds or starting states
-Moon-southcircle-2030-12-21	periods	7	no bounds or starting states
-Moon-sydney-2010-06-21	periods	7	no bounds or starting states
-Moon-sydney-2026-04-04	periods	7	no bounds or starting states
-Moon-sydney-2026-04-05	periods	7	no bounds or starting states
-Moon-sydney-2026-04-05	0.seconds,1.seconds	7	transition day timing
-Moon-sydney-2026-04-06	periods	7	no bounds or starting states
-Moon-sydney-2026-10-03	periods	7	no bounds or starting states
-Moon-sydney-2026-10-04	periods	7	no bounds or starting states
-Moon-sydney-2026-10-04	1.seconds	7	transition day timing
-Moon-sydney-2026-10-05	periods	7	no bounds or starting states
-Moon-tromso2-2024-06-16	periods	7	no bounds or starting states
-Moon-tromso2-2024-06-17	periods	7	no bounds or starting states
-Moon-tromso2-2024-06-17	count	7	pair count
-Moon-tromso2-2024-06-18	periods	7	no bounds or starting states
-Moon-tromso2-2024-06-28	periods	7	no bounds or starting states
-Moon-tromso2-2024-06-29	periods	7	no bounds or starting states
-Moon-tromso2-2024-06-29	count	7	pair count
-Moon-tromso2-2024-06-30	periods	7	no bounds or starting states
-Moon-tromso2-2024-08-30	periods	7	no bounds or starting states
-Moon-tromso2-2024-08-31	H.status,count	7	hourly endpoints
-Moon-tromso2-2024-08-31	periods	7	no bounds or starting states
-Moon-tromso2-2024-09-01	periods	7	no bounds or starting states
 Neptune-casey-2010-03-03	periods	8	no bounds or starting states
 Neptune-casey-2010-03-04	periods	8	no bounds or starting states
 Neptune-casey-2010-03-04	splitStatus	8	no split status
@@ -561,10 +452,6 @@ hold-Mercury-east-2003-11-04	periods	8	no bounds or starting states
 hold-Mercury-mcmurdo-2048-01-19	periods	8	no bounds or starting states
 hold-Mercury-quito-2037-09-11	periods	8	no bounds or starting states
 hold-Mercury-quito-2037-09-11	0.seconds,2.seconds	8	planet timing
-hold-Moon-east-2003-11-04	periods	7	no bounds or starting states
-hold-Moon-mcmurdo-2048-01-19	periods	7	no bounds or starting states
-hold-Moon-mcmurdo-2048-01-19	count	7	pair count
-hold-Moon-quito-2037-09-11	periods	7	no bounds or starting states
 hold-Neptune-east-2003-11-04	0.kind,0.seconds,1.kind,1.seconds,2.kind,2.seconds	8	different event at index
 hold-Neptune-east-2003-11-04	0.date	8	neighbor date
 hold-Neptune-east-2003-11-04	periods	8	no bounds or starting states

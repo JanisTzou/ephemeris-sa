@@ -16,16 +16,15 @@
  */
 package com.singulariti.os.ephemeris;
 
+import com.singulariti.os.ephemeris.domain.DailyEvents;
+import com.singulariti.os.ephemeris.domain.DailyEvents.Threshold;
 import com.singulariti.os.ephemeris.domain.Location;
 import com.singulariti.os.ephemeris.domain.MoonPosition;
-import com.singulariti.os.ephemeris.domain.Observatory;
-import com.singulariti.os.ephemeris.domain.RiseSetTimes;
-import com.singulariti.os.ephemeris.domain.RiseSetStatus;
-import com.singulariti.os.ephemeris.utils.DateTimeUtils;
 import com.singulariti.os.ephemeris.utils.MathUtils;
-import java.time.ZonedDateTime;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -35,9 +34,9 @@ import java.util.Objects;
  */
 public class MoonPositionCalculator {
 
-    private static final double EARTH_EQUATORIAL_RADIUS_KM = 6378.14;
+    private static final double EARTH_EQUATORIAL_RADIUS_KM = 6378.137;
+    private static final double MOON_MEAN_RADIUS_KM = 1737.4;
     private static final double HORIZON_REFRACTION_DEGREES = 34.0 / 60.0;
-    private static final int RISE_SET_REFINEMENT_STEPS = 20;
 
     // Meeus first edition table 45.A Longitude and distance of the moon
     private static final int[] T45AD = new int[]{
@@ -216,82 +215,20 @@ public class MoonPositionCalculator {
         return 50 * (1 + MathUtils.cosd(phaseDegrees));
     }
 
-    private static MathUtils.Horizontal horizon(Observatory obs, SkyFrame frame, Equatorial moon) {
-        return MathUtils.horizontal((frame.apparentSiderealHours(-obs.getLongitude()) - moon.raHours) * 15,
-                moon.decDegrees, obs.getLatitude());
+    public DailyEvents events(Location location, LocalDate date) {
+        Objects.requireNonNull(location, "location");
+        Objects.requireNonNull(date, "date");
+        return CrossingSearch.day(date, location.getZone(),
+                Collections.singletonMap(Threshold.HORIZON, t -> adjustedMoonAltitude(location, t)));
     }
 
-    RiseSetTimes moonrise(Observatory obs) {
-        Observatory obsReset = obs.copy();
-        ZonedDateTime dayStart = DateTimeUtils.observatoryDayStart(obs);
-
-        double previousAltitude = adjustedMoonAltitude(obsReset, dayStart);
-        RiseSetTimes times = new RiseSetTimes(null, null,
-                previousAltitude >= 0.0 ? RiseSetStatus.ALWAYS_ABOVE_HORIZON : RiseSetStatus.ALWAYS_BELOW_HORIZON);
-        boolean foundRise = false;
-        boolean foundSet = false;
-
-        for (int hour = 1; hour <= 24; hour++) {
-            double currentAltitude = adjustedMoonAltitude(obsReset, dayStart.plusHours(hour));
-
-            if (!foundRise && previousAltitude <= 0.0 && currentAltitude >= 0.0) {
-                double value = refineMoonEvent(obsReset, dayStart, hour - 1.0, hour, previousAltitude);
-                times.setRise(DateTimeUtils.timeAtHour(dayStart, value));
-                foundRise = true;
-            }
-
-            if (!foundSet && previousAltitude >= 0.0 && currentAltitude <= 0.0) {
-                double value = refineMoonEvent(obsReset, dayStart, hour - 1.0, hour, previousAltitude);
-                times.setSet(DateTimeUtils.timeAtHour(dayStart, value));
-                foundSet = true;
-            }
-
-            previousAltitude = currentAltitude;
-            if (foundRise && foundSet) {
-                break;
-            }
-        }
-
-        if (foundRise && foundSet) {
-            times.setStatus(RiseSetStatus.NORMAL);
-        } else if (foundRise) {
-            times.setStatus(RiseSetStatus.NO_SET);
-        } else if (foundSet) {
-            times.setStatus(RiseSetStatus.NO_RISE);
-        }
-
-        return times;
-    }
-
-    private double refineMoonEvent(Observatory obs, ZonedDateTime dayStart, double startHour, double endHour, double startAltitude) {
-        double lowHour = startHour;
-        double highHour = endHour;
-        double lowAltitude = startAltitude;
-
-        for (int i = 0; i < RISE_SET_REFINEMENT_STEPS; i++) {
-            double midHour = (lowHour + highHour) / 2.0;
-            double midAltitude = adjustedMoonAltitude(obs, DateTimeUtils.timeAtHour(dayStart, midHour));
-            if ((lowAltitude <= 0.0 && midAltitude >= 0.0) || (lowAltitude >= 0.0 && midAltitude <= 0.0)) {
-                highHour = midHour;
-            } else {
-                lowHour = midHour;
-                lowAltitude = midAltitude;
-            }
-        }
-
-        return (lowHour + highHour) / 2.0;
-    }
-
-    private double adjustedMoonAltitude(Observatory obs, ZonedDateTime time) {
-        obs.setCurrentTime(time);
-        SkyFrame frame = new SkyFrame(time.toInstant());
+    private static double adjustedMoonAltitude(Location location, Instant instant) {
+        SkyFrame frame = new SkyFrame(instant);
         Equatorial moon = moonpos(frame);
-        return horizon(obs, frame, moon).altitudeDegrees - moonRiseSetAltitude(moon.distance);
-    }
-
-    private double moonRiseSetAltitude(double distanceKm) {
-        double horizontalParallax = MathUtils.asind(EARTH_EQUATORIAL_RADIUS_KM / distanceKm);
-        return 0.7275 * horizontalParallax - HORIZON_REFRACTION_DEGREES;
+        double parallax = MathUtils.asind(EARTH_EQUATORIAL_RADIUS_KM / moon.distance);
+        double semidiameter = MathUtils.asind(MOON_MEAN_RADIUS_KM / moon.distance);
+        return moon.horizontal(frame, location).altitudeDegrees
+                - parallax + semidiameter + HORIZON_REFRACTION_DEGREES;
     }
 
     public MoonPosition position(Location location, Instant instant) {
