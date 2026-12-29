@@ -4,6 +4,9 @@ A Reference Test compares a public calculation with independent, frozen evidence
 It runs offline. Use the JUnit suffix `ReferenceTest`. Unit tests of validation,
 immutability, analytic functions and comparisons to earlier output serve other purposes.
 
+Run the comparisons from the repository root with
+`./gradlew --no-daemon test --tests '*ReferenceTest' --rerun-tasks`.
+
 ## Evidence
 
 Use [astronomy fixtures](../../../src/test/resources/astronomy/). Join rows by ID,
