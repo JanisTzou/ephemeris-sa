@@ -16,6 +16,7 @@
  */
 package com.singulariti.os.ephemeris;
 
+import com.singulariti.os.ephemeris.domain.DailyEvents;
 import com.singulariti.os.ephemeris.domain.Location;
 import com.singulariti.os.ephemeris.domain.Planet;
 import com.singulariti.os.ephemeris.domain.Position;
@@ -35,10 +36,23 @@ public class Application {
         Duration step = Duration.ofMinutes(10);
         Star star = StarCatalog.byIdAndConstellation("a", "cas");
 
-        print("Sun", new SunPositionCalculator().sample(site, start, end, step));
+        SunPositionCalculator sun = new SunPositionCalculator();
+        print("Sun", sun.sample(site, start, end, step));
+        print("Sun", sun.events(site, start.atZone(site.getZone()).toLocalDate()));
         print("Mars", new PlanetPositionCalculator().sample(site, start, end, step, Planet.MARS));
         print("Moon", new MoonPositionCalculator().sample(site, start, end, step));
         print(star.getTraditionalName(), new StarPositionCalculator().sample(site, start, end, step, star));
+    }
+
+    private static void print(String body, DailyEvents day) {
+        System.out.println(body + "  " + day.getDate() + "  " + day.getZone() + "  " + day.getStatus());
+        for (DailyEvents.Period p : day.getPeriods()) {
+            System.out.println(p.getStart() + " to " + p.getEnd() + "  " + p.getStatuses());
+            for (DailyEvents.Event event : p.getEvents()) {
+                System.out.println(event.getInstant().atZone(day.getZone()) + "  "
+                        + event.getThreshold() + "  " + event.getKind());
+            }
+        }
     }
 
     private static void print(String body, List<? extends Position> positions) {

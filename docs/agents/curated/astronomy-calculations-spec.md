@@ -73,8 +73,18 @@ unobstructed level horizon. The exact constants and units are in
 | Moon | Center crosses horizontal parallax minus angular semidiameter minus standard refraction. Recompute both angles from distance using the [Earth equatorial radius](https://ssd.jpl.nasa.gov/planets/phys_par.html) and [Moon mean radius](https://ssd.jpl.nasa.gov/sats/phys_par/). |
 | Planet | Retain the library's fixed horizon convention. Upper transit occurs at hour angle zero, independent of elevation or horizon crossings. |
 
-A crossing changes side. A touch does not. Determine state just before
-each period independently. Keep repeated events and their original offsets.
+A crossing changes side. A touch does not. Check extrema between samples.
+Two crossings can occur in one hour, as in `Sun-tromso-2026-05-18`.
+Keep repeated events and their original offsets.
+
+Determine state just before each period independently. Apply any crossing
+at its start once. In `Sun-casey-2010-03-04` nautical dusk falls outside
+the date and the Sun returns below that threshold in the second period.
+
+For each threshold in a period, both directions in either order mean
+`NORMAL`. Only rises mean `NO_SET`, only sets mean `NO_RISE`. With no
+crossings, the initial state distinguishes `ALWAYS_ABOVE_HORIZON` from
+`ALWAYS_BELOW_HORIZON`. A skipped date has no threshold states.
 
 The reference target spans local dates 2000–2050. A finite sample cannot
 certify every instant or location. Terrain, actual weather and future

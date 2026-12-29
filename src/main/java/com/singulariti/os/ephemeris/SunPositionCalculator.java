@@ -18,16 +18,17 @@ package com.singulariti.os.ephemeris;
 
 import com.singulariti.os.ephemeris.domain.Location;
 import com.singulariti.os.ephemeris.domain.Coord3D;
-import com.singulariti.os.ephemeris.domain.Observatory;
+import com.singulariti.os.ephemeris.domain.DailyEvents;
+import com.singulariti.os.ephemeris.domain.DailyEvents.Threshold;
 import com.singulariti.os.ephemeris.domain.Planet;
-import com.singulariti.os.ephemeris.domain.RiseSetTimes;
-import com.singulariti.os.ephemeris.domain.RiseSetStatus;
 import com.singulariti.os.ephemeris.domain.SunPosition;
-import com.singulariti.os.ephemeris.utils.DateTimeUtils;
 import com.singulariti.os.ephemeris.utils.MathUtils;
 import static com.singulariti.os.ephemeris.utils.MathUtils.cosd;
 import static com.singulariti.os.ephemeris.utils.MathUtils.rev;
-import java.time.ZonedDateTime;
+import java.time.LocalDate;
+import java.util.EnumMap;
+import java.util.Map;
+import java.util.function.ToDoubleFunction;
 import java.time.Duration;
 import java.time.Instant;
 import java.util.List;
@@ -57,39 +58,20 @@ public class SunPositionCalculator {
         return 4 * Math.IEEEremainder(difference, 360);
     }
 
-    RiseSetTimes sunrise(Observatory obs, double twilight) {
-        Observatory obscopy = obs.copy();
-        RiseSetTimes riseset = new RiseSetTimes();
-        ZonedDateTime dayStart = DateTimeUtils.observatoryDayStart(obs);
-        obscopy.setCurrentTime(dayStart.plusHours(12));
-        SkyFrame frame = new SkyFrame(obscopy.getCurrentTime().toInstant());
-        double lst = frame.apparentSiderealHours(-obs.getLongitude());
-        Equatorial radec = coordinates(frame);
-        double UTsun = 12.0 + radec.raHours - lst;
-        if (UTsun < 0.0) {
-            UTsun += 24.0;
-        }
+    public DailyEvents events(Location location, LocalDate date) {
+        Objects.requireNonNull(location, "location");
+        Objects.requireNonNull(date, "date");
+        Map<Threshold, ToDoubleFunction<Instant>> functions = new EnumMap<>(Threshold.class);
+        functions.put(Threshold.HORIZON, t -> altitude(location, t) + 50.0 / 60);
+        functions.put(Threshold.CIVIL, t -> altitude(location, t) + 6);
+        functions.put(Threshold.NAUTICAL, t -> altitude(location, t) + 12);
+        functions.put(Threshold.ASTRONOMICAL, t -> altitude(location, t) + 18);
+        return CrossingSearch.day(date, location.getZone(), functions);
+    }
 
-        if (UTsun > 24.0) {
-            UTsun -= 24.0;
-        }
-
-        double cosLHA = (MathUtils.sind(twilight) - MathUtils.sind(obs.getLatitude()) * MathUtils.sind(radec.decDegrees))
-                / (MathUtils.cosd(obs.getLatitude()) * MathUtils.cosd(radec.decDegrees));
-        // Check for midnight sun and midday night.
-        if (cosLHA > 1.0) {
-            riseset.setStatus(RiseSetStatus.ALWAYS_BELOW_HORIZON);
-        } else if (cosLHA < -1.0) {
-            riseset.setStatus(RiseSetStatus.ALWAYS_ABOVE_HORIZON);
-        } else {
-            // rise/set times allowing for not today.
-            double lha = MathUtils.acosd(cosLHA) / 15.0;
-            riseset.setRise(DateTimeUtils.timeAtHour(dayStart, UTsun - lha));
-            riseset.setSet(DateTimeUtils.timeAtHour(dayStart, UTsun + lha));
-            riseset.setStatus(RiseSetStatus.NORMAL);
-        }
-
-        return riseset;
+    private static double altitude(Location location, Instant t) {
+        SkyFrame frame = new SkyFrame(t);
+        return coordinates(frame).horizontal(frame, location).altitudeDegrees;
     }
 
     public SunPosition position(Location location, Instant instant) {

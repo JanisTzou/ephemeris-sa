@@ -133,6 +133,15 @@ public class AstronomyReferenceTest {
         String id = d[0];
         LocalDate date = LocalDate.parse(d[3]);
         ZoneId zone = ZoneId.of(site[3]);
+        if (d[1].equals("Sun")) {
+            Location location = location(site, zone);
+            DailyEvents day = new SunPositionCalculator().events(location, date);
+            verifyDay(id, date, zone, d[4], day);
+            for (DailyEvents.Period period : day.getPeriods()) {
+                verifySolarStates(id, location, period);
+            }
+            return;
+        }
         if (d[4].equals("SKIPPED_DATE")) {
             assertNotEquals(id + " cannot be supplied by observation instant",
                     date, date.atStartOfDay(zone).toLocalDate());
@@ -150,6 +159,73 @@ public class AstronomyReferenceTest {
             }
         }
         check.errors.put(id + ".periods", "No period bounds or initial states");
+    }
+
+    private void verifySolarStates(String id, Location location, DailyEvents.Period p) {
+        SunPositionCalculator sun = new SunPositionCalculator();
+        Map<DailyEvents.Threshold, Boolean> above = new HashMap<>(p.getInitiallyAbove());
+        Instant from = p.getStart();
+        for (int i = 0; i <= p.getEvents().size(); i++) {
+            DailyEvents.Event event = i < p.getEvents().size() ? p.getEvents().get(i) : null;
+            Instant to = event == null ? p.getEnd() : event.getInstant();
+            if (from.isBefore(to)) {
+                Instant midpoint = from.plus(Duration.between(from, to).dividedBy(2));
+                double altitude = sun.position(location, midpoint).getAltitudeDegrees();
+                above.forEach((threshold, state) -> check.exact(id + "." + midpoint + "." + threshold,
+                        altitude > limit("Sun." + threshold.name().charAt(0)), state));
+            }
+            if (event != null) above.put(event.getThreshold(), event.getKind() == DailyEvents.Kind.UPWARD);
+            from = to;
+        }
+    }
+
+    private void verifyDay(String id, LocalDate date, ZoneId zone, String expected, DailyEvents day) {
+        check.exact(id + ".date", date, day.getDate());
+        check.exact(id + ".zone", zone, day.getZone());
+        boolean skipped = expected.equals("SKIPPED_DATE");
+        check.exact(id + ".skipped", skipped, day.getStatus() == DailyEvents.Status.SKIPPED_DATE);
+        String[] periods = skipped ? new String[0] : expected.split(";");
+        assertEquals(id + " period count", periods.length, day.getPeriods().size());
+        for (int i = 0; i < periods.length; i++) {
+            DailyEvents.Period period = day.getPeriods().get(i);
+            String key = id + ".period" + i;
+            String[] parts = periods[i].split("\\|");
+            String[] bounds = parts[0].split("/");
+            check.exact(key + ".start", Instant.parse(bounds[0]), period.getStart());
+            check.exact(key + ".end", Instant.parse(bounds[1]), period.getEnd());
+            String[] states = parts[1].split(",");
+            check.exact(key + ".states", states.length, period.getInitiallyAbove().size());
+            check.exact(key + ".statuses", states.length, period.getStatuses().size());
+            Map<DailyEvents.Threshold, Boolean> above = new HashMap<>(period.getInitiallyAbove());
+            for (String state : states) {
+                DailyEvents.Threshold threshold = threshold(state.charAt(0));
+                check.exact(key + "." + threshold + ".initial", state.charAt(1) == '+', above.get(threshold));
+                check.exact(key + "." + threshold + ".status", RiseSetStatus.valueOf(state.substring(2)),
+                        period.getStatuses().get(threshold));
+            }
+            List<Event> events = new ArrayList<>();
+            for (DailyEvents.Event event : period.getEvents()) {
+                Instant time = event.getInstant();
+                assertTrue(key + " outside period " + time,
+                        !time.isBefore(period.getStart()) && time.isBefore(period.getEnd()));
+                DailyEvents.Threshold threshold = event.getThreshold();
+                boolean rising = event.getKind() == DailyEvents.Kind.UPWARD;
+                check.exact(key + "." + threshold + ".before." + time, !rising, above.put(threshold, rising));
+                String kind = threshold.name().substring(0, 1) + (rising ? "+" : "-");
+                events.add(new Event(kind, time.atZone(zone).toOffsetDateTime()));
+            }
+            check.events(key, eventsOf(periods[i]), events);
+        }
+    }
+
+    private DailyEvents.Threshold threshold(char key) {
+        switch (key) {
+            case 'H': return DailyEvents.Threshold.HORIZON;
+            case 'C': return DailyEvents.Threshold.CIVIL;
+            case 'N': return DailyEvents.Threshold.NAUTICAL;
+            case 'A': return DailyEvents.Threshold.ASTRONOMICAL;
+            default: throw new AssertionError("Unknown threshold " + key);
+        }
     }
 
     private void samples(String[] row, String[] site) {

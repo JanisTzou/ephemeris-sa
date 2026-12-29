@@ -66,13 +66,6 @@ final class LegacyReference {
         Observatory obs = observer(site, date.atStartOfDay(zone).toInstant(), zone);
         Day day = new Day();
         switch (body) {
-            case "Sun":
-                SunPositionCalculator sun = new SunPositionCalculator();
-                pair(day, "H", sun.sunrise(obs, -0.833));
-                pair(day, "C", sun.sunrise(obs, -6));
-                pair(day, "N", sun.sunrise(obs, -12));
-                pair(day, "A", sun.sunrise(obs, -18));
-                break;
             case "Moon":
                 pair(day, "H", new MoonPositionCalculator().moonrise(obs));
                 break;
