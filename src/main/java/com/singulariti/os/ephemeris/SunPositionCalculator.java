@@ -16,6 +16,7 @@
  */
 package com.singulariti.os.ephemeris;
 
+import com.singulariti.os.ephemeris.domain.Location;
 import com.singulariti.os.ephemeris.domain.Coord3D;
 import com.singulariti.os.ephemeris.domain.Observatory;
 import com.singulariti.os.ephemeris.domain.Planet;
@@ -23,22 +24,20 @@ import com.singulariti.os.ephemeris.domain.RiseSetTimes;
 import com.singulariti.os.ephemeris.domain.RiseSetStatus;
 import com.singulariti.os.ephemeris.domain.SunPosition;
 import com.singulariti.os.ephemeris.utils.DateTimeUtils;
-import com.singulariti.os.ephemeris.utils.FormatUtils;
 import com.singulariti.os.ephemeris.utils.MathUtils;
 import static com.singulariti.os.ephemeris.utils.MathUtils.cosd;
 import static com.singulariti.os.ephemeris.utils.MathUtils.rev;
 import java.time.ZonedDateTime;
-import java.util.ArrayList;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 
 /**
  *
  * @author John
  */
 public class SunPositionCalculator {
-
-    public SunPositionCalculator() {
-    }
 
     static Equatorial coordinates(SkyFrame frame) {
         Coord3D earth = PlanetPositionCalculator.helios(Planet.EARTH, frame.centuries);
@@ -58,7 +57,7 @@ public class SunPositionCalculator {
         return 4 * Math.IEEEremainder(difference, 360);
     }
 
-    private RiseSetTimes sunrise(Observatory obs, double twilight) {
+    RiseSetTimes sunrise(Observatory obs, double twilight) {
         Observatory obscopy = obs.copy();
         RiseSetTimes riseset = new RiseSetTimes();
         ZonedDateTime dayStart = DateTimeUtils.observatoryDayStart(obs);
@@ -93,71 +92,17 @@ public class SunPositionCalculator {
         return riseset;
     }
 
-    public List<SunPosition> getEphemeris(Observatory obs, ZonedDateTime startDate, ZonedDateTime endDate,
-            int intervalMinutes) {
-        List<SunPosition> ephemerides = new ArrayList<>();
-        ZonedDateTime currentTime = startDate;
-        while (currentTime.isBefore(endDate)) {
-            obs.setCurrentTime(currentTime);
-            SunPosition eph = getPosition(obs);
-            ephemerides.add(eph);
-
-            currentTime = currentTime.plusMinutes(intervalMinutes);
-        }
-
-        obs.setCurrentTime(endDate);
-        SunPosition eph = getPosition(obs);
-        ephemerides.add(eph);
-
-        return ephemerides;
+    public SunPosition position(Location location, Instant instant) {
+        Objects.requireNonNull(location, "location");
+        SkyFrame frame = new SkyFrame(instant);
+        Equatorial eq = coordinates(frame);
+        MathUtils.Horizontal h = eq.horizontal(frame, location);
+        return new SunPosition(instant, eq.raHours, eq.decDegrees, h.altitudeDegrees,
+                h.azimuthDegrees, eq.distance);
     }
 
-    public SunPosition getPosition(Observatory obs) {
-        String siteName = FormatUtils.sitename(obs);
-
-        SkyFrame frame = new SkyFrame(obs.getCurrentTime().toInstant());
-        Equatorial radec = coordinates(frame);
-        MathUtils.Horizontal h = MathUtils.horizontal((frame.apparentSiderealHours(-obs.getLongitude()) - radec.raHours) * 15,
-                radec.decDegrees, obs.getLatitude());
-
-        String ra = FormatUtils.hmdstring(radec.raHours);
-        String dec = FormatUtils.anglestring(radec.decDegrees, false);
-        String altitude = FormatUtils.anglestring(h.altitudeDegrees, false);
-        String azimuth = h.azimuthDegrees.isPresent() ? FormatUtils.anglestring(h.azimuthDegrees.getAsDouble(), true) : null;
-        String earthDist = String.valueOf(Math.round(radec.distance * 1000.0) / 1000.0);
-
-        RiseSetTimes riseSetTimes = sunrise(obs, -0.833);
-        RiseSetTimes civilRiseSetTimes = sunrise(obs, -6.0);
-        RiseSetTimes nauticalRiseSetTimes = sunrise(obs, -12.0);
-        RiseSetTimes astronomicalRiseSetTimes = sunrise(obs, -18.0);
-
-        SunPosition eph = new SunPosition();
-        eph.setSiteName(siteName);
-        eph.setDate(obs.getCurrentTime());
-        eph.setRa(ra);
-        eph.setDec(dec);
-        eph.setAltitude(altitude);
-        eph.setAzimuth(azimuth);
-        eph.setEarthDistance(earthDist);
-        eph.setRiseTime(riseSetTimes.getRise());
-        eph.setSetTime(riseSetTimes.getSet());
-        eph.setRiseSetStatus(riseSetTimes.getStatus());
-        eph.setCivilDawnTime(civilRiseSetTimes.getRise());
-        eph.setCivilDuskTime(civilRiseSetTimes.getSet());
-        eph.setCivilTwilightStatus(civilRiseSetTimes.getStatus());
-        eph.setNauticalDawnTime(nauticalRiseSetTimes.getRise());
-        eph.setNauticalDuskTime(nauticalRiseSetTimes.getSet());
-        eph.setNauticalTwilightStatus(nauticalRiseSetTimes.getStatus());
-        eph.setAstronomicalDawnTime(astronomicalRiseSetTimes.getRise());
-        eph.setAstronomicalDuskTime(astronomicalRiseSetTimes.getSet());
-        eph.setAstronomicalTwilightStatus(astronomicalRiseSetTimes.getStatus());
-
-        return eph;
+    public List<SunPosition> sample(Location location, Instant start, Instant end, Duration step) {
+        Objects.requireNonNull(location, "location");
+        return Sampler.sample(start, end, step, t -> position(location, t));
     }
-
-    public SunPosition getPosition(Observatory obs, ZonedDateTime time) {
-        obs.setCurrentTime(time);
-        return getPosition(obs);
-    }
-
 }

@@ -19,19 +19,16 @@ package com.singulariti.os.ephemeris;
 import com.singulariti.os.ephemeris.domain.Observatory;
 import com.singulariti.os.ephemeris.domain.Place;
 import com.singulariti.os.ephemeris.domain.Planet;
-import com.singulariti.os.ephemeris.domain.PlanetPosition;
+import com.singulariti.os.ephemeris.PlanetPositionCalculator.PlanetEvents;
 import com.singulariti.os.ephemeris.domain.Pole;
 import com.singulariti.os.ephemeris.domain.RiseSetStatus;
 import com.singulariti.os.ephemeris.utils.PlanetCatalog;
-import java.time.Duration;
 import java.time.ZoneId;
 import java.time.ZonedDateTime;
-import java.util.List;
 import java.util.TimeZone;
 import org.junit.Test;
 
 import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertNotNull;
 import static org.junit.Assert.assertNull;
 import static org.junit.Assert.assertTrue;
@@ -44,63 +41,21 @@ public class PlanetPositionCalculatorTest {
     private final Planet uranus = PlanetCatalog.byName("Uranus");
 
     @Test
-    public void planetPositionPopulatesCoreFieldsAndNormalRiseTransitSet() {
+    public void normalRiseTransitSet() {
         ZonedDateTime time = ZonedDateTime.of(2017, 11, 7, 0, 0, 0, 0, ZoneId.of("UTC"));
         Observatory obs = hassanObservatory(time);
 
-        PlanetPosition position = calculator.getPosition(mars, obs);
+        PlanetEvents position = calculator.events(mars, obs);
 
-        assertEquals(time, position.getDate());
-        assertEquals("Mars", position.getName());
-        assertFormattedHourValue(position.getRa());
-        assertFormattedSignedAngle(position.getDec());
-        assertFormattedSignedAngle(position.getAltitude());
-        assertFormattedSignedAngle(position.getAzimuth());
-        assertTrue(Double.parseDouble(position.getDistance()) > 0.0);
-        assertEquals(RiseSetStatus.NORMAL, position.getRiseSetStatus());
+        assertEquals(RiseSetStatus.NORMAL, position.getStatus());
         assertNotNull(position.getRise());
-        assertNotNull(position.getTransit());
+        assertNotNull(position.transit);
         assertNotNull(position.getSet());
         assertEquals(ZoneId.of("Asia/Kolkata"), position.getRise().getZone());
-        assertEquals(ZoneId.of("Asia/Kolkata"), position.getTransit().getZone());
+        assertEquals(ZoneId.of("Asia/Kolkata"), position.transit.getZone());
         assertEquals(ZoneId.of("Asia/Kolkata"), position.getSet().getZone());
-        assertTrue(position.getRise().isBefore(position.getTransit()));
-        assertTrue(position.getTransit().isBefore(position.getSet()));
-    }
-
-    @Test
-    public void planetGetPositionWithExplicitTimeUpdatesObservatoryAndChangesCoordinates() {
-        ZonedDateTime initialTime = ZonedDateTime.of(2017, 11, 7, 0, 0, 0, 0, ZoneId.of("UTC"));
-        ZonedDateTime updatedTime = initialTime.plusHours(6);
-        Observatory obs = hassanObservatory(initialTime);
-
-        PlanetPosition initialPosition = calculator.getPosition(mars, obs);
-        PlanetPosition updatedPosition = calculator.getPosition(mars, obs, updatedTime);
-
-        assertEquals(updatedTime, obs.getCurrentTime());
-        assertEquals(updatedTime, updatedPosition.getDate());
-        assertFalse(initialPosition.getAltitude().equals(updatedPosition.getAltitude()));
-        assertFalse(initialPosition.getAzimuth().equals(updatedPosition.getAzimuth()));
-    }
-
-    @Test
-    public void planetEphemerisIncludesEndpointsAndRespectsInterval() {
-        ZonedDateTime start = ZonedDateTime.of(2017, 11, 7, 0, 0, 0, 0, ZoneId.of("UTC"));
-        ZonedDateTime end = start.plusHours(6);
-        Observatory obs = hassanObservatory(start);
-
-        List<PlanetPosition> ephemeris = calculator.getEphemeris(mars, obs, start, end, 180);
-
-        assertEquals(3, ephemeris.size());
-        assertEquals(start, ephemeris.get(0).getDate());
-        assertEquals(start.plusHours(3), ephemeris.get(1).getDate());
-        assertEquals(end, ephemeris.get(2).getDate());
-        assertEquals(Duration.ofHours(3), Duration.between(ephemeris.get(0).getDate(), ephemeris.get(1).getDate()));
-        assertEquals(Duration.ofHours(3), Duration.between(ephemeris.get(1).getDate(), ephemeris.get(2).getDate()));
-        assertEquals(end, obs.getCurrentTime());
-        assertEquals(RiseSetStatus.NORMAL, ephemeris.get(0).getRiseSetStatus());
-        assertFalse(ephemeris.get(0).getAltitude().equals(ephemeris.get(1).getAltitude()));
-        assertFalse(ephemeris.get(1).getAzimuth().equals(ephemeris.get(2).getAzimuth()));
+        assertTrue(position.getRise().isBefore(position.transit));
+        assertTrue(position.transit.isBefore(position.getSet()));
     }
 
     @Test
@@ -108,13 +63,13 @@ public class PlanetPositionCalculatorTest {
         ZonedDateTime time = ZonedDateTime.of(2017, 11, 7, 0, 0, 0, 0, ZoneId.of("UTC"));
         Observatory obs = longyearbyenObservatory(time);
 
-        PlanetPosition position = calculator.getPosition(mercury, obs);
+        PlanetEvents position = calculator.events(mercury, obs);
 
-        assertEquals(RiseSetStatus.ALWAYS_BELOW_HORIZON, position.getRiseSetStatus());
+        assertEquals(RiseSetStatus.ALWAYS_BELOW_HORIZON, position.getStatus());
         assertNull(position.getRise());
-        assertNotNull(position.getTransit());
+        assertNotNull(position.transit);
         assertNull(position.getSet());
-        assertEquals(ZoneId.of("Europe/Oslo"), position.getTransit().getZone());
+        assertEquals(ZoneId.of("Europe/Oslo"), position.transit.getZone());
     }
 
     @Test
@@ -122,13 +77,13 @@ public class PlanetPositionCalculatorTest {
         ZonedDateTime time = ZonedDateTime.of(2020, 6, 21, 12, 0, 0, 0, ZoneId.of("UTC"));
         Observatory obs = longyearbyenObservatory(time);
 
-        PlanetPosition position = calculator.getPosition(uranus, obs);
+        PlanetEvents position = calculator.events(uranus, obs);
 
-        assertEquals(RiseSetStatus.ALWAYS_ABOVE_HORIZON, position.getRiseSetStatus());
+        assertEquals(RiseSetStatus.ALWAYS_ABOVE_HORIZON, position.getStatus());
         assertNull(position.getRise());
-        assertNotNull(position.getTransit());
+        assertNotNull(position.transit);
         assertNull(position.getSet());
-        assertEquals(ZoneId.of("Europe/Oslo"), position.getTransit().getZone());
+        assertEquals(ZoneId.of("Europe/Oslo"), position.transit.getZone());
     }
 
     private Observatory hassanObservatory(ZonedDateTime time) {
@@ -141,15 +96,5 @@ public class PlanetPositionCalculatorTest {
         Place place = new Place("Longyearbyen", 78.2232, Pole.NORTH, 15.6469, Pole.EAST,
                 TimeZone.getTimeZone("Europe/Oslo"), "", "");
         return new Observatory(place, time);
-    }
-
-    private void assertFormattedHourValue(String value) {
-        assertNotNull(value);
-        assertTrue(value.matches("\\d{2}:\\d{2}\\.\\d"));
-    }
-
-    private void assertFormattedSignedAngle(String value) {
-        assertNotNull(value);
-        assertTrue(value.matches("[+-]\\d{2,3}:\\d{2}"));
     }
 }

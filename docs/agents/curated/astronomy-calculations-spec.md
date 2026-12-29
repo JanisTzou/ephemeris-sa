@@ -16,8 +16,8 @@ They do not certify a particular implementation.
   supplies directions as given, with mean sidereal time and no motion
   or epoch correction. [Local sidereal time](https://aa.usno.navy.mil/faq/GAST)
   adds east longitude converted to hours. The sign of a catalog angle
-  covers minutes and seconds even for negative zero degrees. Magnitudes
-  are stored in hundredths of a magnitude.
+  covers minutes and seconds even for negative zero degrees. Catalog literals
+  use hundredths of a magnitude. `Star.getMagnitude()` returns magnitudes.
 - Project the geocentric direction onto the local horizon without refraction
   or observer displacement. Azimuth runs clockwise from north. At either
   geographic pole, zenith or nadir it is undefined. Moon altitude therefore

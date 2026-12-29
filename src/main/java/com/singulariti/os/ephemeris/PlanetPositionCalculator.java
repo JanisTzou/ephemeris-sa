@@ -16,16 +16,18 @@
  */
 package com.singulariti.os.ephemeris;
 
+import com.singulariti.os.ephemeris.domain.Location;
 import com.singulariti.os.ephemeris.domain.Coord3D;
 import com.singulariti.os.ephemeris.domain.Observatory;
 import com.singulariti.os.ephemeris.domain.Planet;
 import com.singulariti.os.ephemeris.domain.PlanetPosition;
 import com.singulariti.os.ephemeris.domain.RiseSetStatus;
+import com.singulariti.os.ephemeris.domain.RiseSetTimes;
 import com.singulariti.os.ephemeris.utils.DateTimeUtils;
-import com.singulariti.os.ephemeris.utils.FormatUtils;
 import com.singulariti.os.ephemeris.utils.MathUtils;
 import java.time.ZonedDateTime;
-import java.util.ArrayList;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
 import java.util.Objects;
 
@@ -104,44 +106,23 @@ public class PlanetPositionCalculator {
         return frame.equatorial(atan2d(y, x), atan2d(z, Math.hypot(x, y)), distance);
     }
 
-    public List<PlanetPosition> getEphemeris(Planet planet, Observatory obs, ZonedDateTime startDate, ZonedDateTime endDate, int intervalMinutes) {
-        List<PlanetPosition> ephemerides = new ArrayList<>();
-        ZonedDateTime currentTime = startDate;
-        while (currentTime.isBefore(endDate)) {
-            obs.setCurrentTime(currentTime);
-            PlanetPosition eph = getPosition(planet, obs);
-            ephemerides.add(eph);
+    static final class PlanetEvents extends RiseSetTimes {
+        final ZonedDateTime transit;
 
-            currentTime = currentTime.plusMinutes(intervalMinutes);
+        PlanetEvents(ZonedDateTime rise, ZonedDateTime transit, ZonedDateTime set, RiseSetStatus status) {
+            super(rise, set, status);
+            this.transit = transit;
         }
-
-        obs.setCurrentTime(endDate);
-        PlanetPosition eph = getPosition(planet, obs);
-        ephemerides.add(eph);
-
-        return ephemerides;
     }
 
-    public PlanetPosition getPosition(Planet planet, Observatory obs) {
-        String siteName = planet.getName();
-        SkyFrame frame = new SkyFrame(obs.getCurrentTime().toInstant());
-        Equatorial radec = coordinates(planet, frame);
-        Horizontal h = horizontal((frame.apparentSiderealHours(-obs.getLongitude()) - radec.raHours) * 15,
-                radec.decDegrees, obs.getLatitude());
-
-        String ra = FormatUtils.hmdstring(radec.raHours);
-        String dec = FormatUtils.anglestring(radec.decDegrees, false);
-        String alt = FormatUtils.anglestring(h.altitudeDegrees, false);
-        String az = h.azimuthDegrees.isPresent() ? FormatUtils.anglestring(h.azimuthDegrees.getAsDouble(), false) : null;
-        String dist = String.valueOf(Math.round(radec.distance * 1000.0) / 1000.0);
-
+    PlanetEvents events(Planet planet, Observatory obs) {
         ZonedDateTime dayStart = DateTimeUtils.observatoryDayStart(obs);
         Observatory obsReset = obs.copy();
         obsReset.setCurrentTime(dayStart.plusHours(12));
 
-        frame = new SkyFrame(obsReset.getCurrentTime().toInstant());
+        SkyFrame frame = new SkyFrame(obsReset.getCurrentTime().toInstant());
         double lst = frame.apparentSiderealHours(-obs.getLongitude());
-        radec = coordinates(planet, frame);
+        Equatorial radec = coordinates(planet, frame);
 
         double dblRa = radec.raHours;
         double dblDec = radec.decDegrees;
@@ -174,25 +155,22 @@ public class PlanetPositionCalculator {
             set = DateTimeUtils.timeAtHour(dayStart, UTplanet + lha);
         }
 
-        PlanetPosition eph = new PlanetPosition();
-        eph.setName(siteName);
-        eph.setRa(ra);
-        eph.setDec(dec);
-        eph.setAltitude(alt);
-        eph.setAzimuth(az);
-        eph.setDistance(dist);
-        eph.setRise(rise);
-        eph.setTransit(transit);
-        eph.setSet(set);
-        eph.setRiseSetStatus(riseSetStatus);
-        eph.setDate(obs.getCurrentTime());
-
-        return eph;
+        return new PlanetEvents(rise, transit, set, riseSetStatus);
     }
 
-    public PlanetPosition getPosition(Planet planet, Observatory obs, ZonedDateTime time) {
-        obs.setCurrentTime(time);
-        return getPosition(planet, obs);
+    public PlanetPosition position(Location location, Instant instant, Planet planet) {
+        Objects.requireNonNull(location, "location");
+        Objects.requireNonNull(planet, "planet");
+        SkyFrame frame = new SkyFrame(instant);
+        Equatorial eq = coordinates(planet, frame);
+        MathUtils.Horizontal h = eq.horizontal(frame, location);
+        return new PlanetPosition(instant, eq.raHours, eq.decDegrees, h.altitudeDegrees,
+                h.azimuthDegrees, planet, eq.distance);
     }
 
+    public List<PlanetPosition> sample(Location location, Instant start, Instant end, Duration step, Planet planet) {
+        Objects.requireNonNull(location, "location");
+        Objects.requireNonNull(planet, "planet");
+        return Sampler.sample(start, end, step, t -> position(location, t, planet));
+    }
 }

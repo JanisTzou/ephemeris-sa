@@ -16,30 +16,32 @@
  */
 package com.singulariti.os.ephemeris.domain;
 
-/**
- *
- * @author John
- */
-public final class Star {
+import java.util.Objects;
 
+public final class Star {
     private final String id;
     private final String constellation;
     private final String traditionalName;
-    private final String ra;
-    private final String de;
-    private final String mg;
+    private final double rightAscensionHours;
+    private final double declinationDegrees;
+    private final double magnitude;
     private final String type;
     private final String spec;
 
-    public Star(String id, String constellation, String name, String ra, String de, String mg, String type, String spec) {
-        this.id = id;
-        this.constellation = constellation;
-        this.traditionalName = name;
-        this.ra = ra;
-        this.de = de;
-        this.mg = mg;
-        this.type = type;
-        this.spec = spec;
+    public Star(String id, String constellation, String traditionalName, double rightAscensionHours,
+                double declinationDegrees, double magnitude, String type, String spec) {
+        if (!(rightAscensionHours >= 0 && rightAscensionHours < 24)
+                || !(Math.abs(declinationDegrees) <= 90) || !Double.isFinite(magnitude)) {
+            throw new IllegalArgumentException("Invalid star coordinates or magnitude");
+        }
+        this.id = Objects.requireNonNull(id, "id");
+        this.constellation = Objects.requireNonNull(constellation, "constellation");
+        this.traditionalName = Objects.requireNonNull(traditionalName, "traditionalName");
+        this.rightAscensionHours = rightAscensionHours;
+        this.declinationDegrees = declinationDegrees;
+        this.magnitude = magnitude;
+        this.type = Objects.requireNonNull(type, "type");
+        this.spec = Objects.requireNonNull(spec, "spec");
     }
 
     public String getId() {
@@ -54,16 +56,16 @@ public final class Star {
         return traditionalName;
     }
 
-    public String getRa() {
-        return ra;
+    public double getRightAscensionHours() {
+        return rightAscensionHours;
     }
 
-    public String getDe() {
-        return de;
+    public double getDeclinationDegrees() {
+        return declinationDegrees;
     }
 
-    public String getMg() {
-        return mg;
+    public double getMagnitude() {
+        return magnitude;
     }
 
     public String getType() {
@@ -73,5 +75,4 @@ public final class Star {
     public String getSpec() {
         return spec;
     }
-
 }

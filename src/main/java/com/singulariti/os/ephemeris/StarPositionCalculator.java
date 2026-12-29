@@ -16,78 +16,31 @@
  */
 package com.singulariti.os.ephemeris;
 
-import com.singulariti.os.ephemeris.domain.Observatory;
+import com.singulariti.os.ephemeris.domain.Location;
 import com.singulariti.os.ephemeris.domain.Star;
 import com.singulariti.os.ephemeris.domain.StarPosition;
 import com.singulariti.os.ephemeris.utils.DateTimeUtils;
-import com.singulariti.os.ephemeris.utils.FormatUtils;
 import com.singulariti.os.ephemeris.utils.MathUtils;
-import java.time.ZonedDateTime;
-import java.util.ArrayList;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 
-/**
- *
- * @author John
- */
 public class StarPositionCalculator {
 
-    public StarPositionCalculator() {
+    public StarPosition position(Location location, Instant instant, Star star) {
+        Objects.requireNonNull(location, "location");
+        Objects.requireNonNull(star, "star");
+        double hours = DateTimeUtils.localMeanSiderealHours(instant, location.getLongitudeDegrees())
+                - star.getRightAscensionHours();
+        MathUtils.Horizontal h = MathUtils.horizontal(hours * 15, star.getDeclinationDegrees(),
+                location.getLatitudeDegrees());
+        return new StarPosition(instant, star, h.altitudeDegrees, h.azimuthDegrees);
     }
 
-    public List<StarPosition> getEphemeris(Star star, Observatory obs, ZonedDateTime startDate, ZonedDateTime endDate,
-            int intervalMinutes) {
-        List<StarPosition> ephemerides = new ArrayList<>();
-        ZonedDateTime currentTime = startDate;
-        while (currentTime.isBefore(endDate)) {
-            obs.setCurrentTime(currentTime);
-            StarPosition eph = getPosition(star, obs);
-            ephemerides.add(eph);
-
-            currentTime = currentTime.plusMinutes(intervalMinutes);
-        }
-
-        obs.setCurrentTime(endDate);
-        StarPosition eph = getPosition(star, obs);
-        ephemerides.add(eph);
-
-        return ephemerides;
+    public List<StarPosition> sample(Location location, Instant start, Instant end, Duration step, Star star) {
+        Objects.requireNonNull(location, "location");
+        Objects.requireNonNull(star, "star");
+        return Sampler.sample(start, end, step, t -> position(location, t, star));
     }
-
-    public StarPosition getPosition(Star star, Observatory obs) {
-        String siteName = FormatUtils.sitename(obs);
-
-        String ra = star.getRa();
-        String de = star.getDe();
-        int mgn = Integer.valueOf(star.getMg());
-        double rac = FormatUtils.parseCol(ra);
-        double dec = FormatUtils.parseCol(de);
-        MathUtils.Horizontal h = MathUtils.horizontal((DateTimeUtils.local_sidereal(obs) - rac) * 15,
-                dec, obs.getLatitude());
-        String azimuth = h.azimuthDegrees.isPresent() ? FormatUtils.anglestring(h.azimuthDegrees.getAsDouble(), true) : null;
-        String altitude = FormatUtils.anglestring(h.altitudeDegrees, false);
-
-        StarPosition eph = new StarPosition();
-        eph.setSiteName(siteName);
-        eph.setStar(star.getId());
-        eph.setName(star.getTraditionalName());
-        eph.setConstellation(star.getConstellation());
-        eph.setSpectralClass(star.getSpec());
-        eph.setDate(obs.getCurrentTime());
-        eph.setRa(ra);
-        eph.setDec(de);
-        eph.setMg(String.valueOf(mgn));
-        eph.setType(star.getType());
-        eph.setSpectralClass(star.getSpec());
-        eph.setAzimuth(azimuth);
-        eph.setAltitude(altitude);
-
-        return eph;
-    }
-
-    public StarPosition getPosition(Star star, Observatory obs, ZonedDateTime time) {
-        obs.setCurrentTime(time);
-        return getPosition(star, obs);
-    }
-
 }

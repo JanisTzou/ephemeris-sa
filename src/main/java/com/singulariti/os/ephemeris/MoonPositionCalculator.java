@@ -16,16 +16,18 @@
  */
 package com.singulariti.os.ephemeris;
 
+import com.singulariti.os.ephemeris.domain.Location;
 import com.singulariti.os.ephemeris.domain.MoonPosition;
 import com.singulariti.os.ephemeris.domain.Observatory;
 import com.singulariti.os.ephemeris.domain.RiseSetTimes;
 import com.singulariti.os.ephemeris.domain.RiseSetStatus;
 import com.singulariti.os.ephemeris.utils.DateTimeUtils;
-import com.singulariti.os.ephemeris.utils.FormatUtils;
 import com.singulariti.os.ephemeris.utils.MathUtils;
 import java.time.ZonedDateTime;
-import java.util.ArrayList;
+import java.time.Duration;
+import java.time.Instant;
 import java.util.List;
+import java.util.Objects;
 
 /**
  *
@@ -219,7 +221,7 @@ public class MoonPositionCalculator {
                 moon.decDegrees, obs.getLatitude());
     }
 
-    public RiseSetTimes moonrise(Observatory obs) {
+    RiseSetTimes moonrise(Observatory obs) {
         Observatory obsReset = obs.copy();
         ZonedDateTime dayStart = DateTimeUtils.observatoryDayStart(obs);
 
@@ -292,61 +294,18 @@ public class MoonPositionCalculator {
         return 0.7275 * horizontalParallax - HORIZON_REFRACTION_DEGREES;
     }
 
-    public List<MoonPosition> getEphemeris(Observatory obs, ZonedDateTime startDate, ZonedDateTime endDate, int intervalMinutes) {
-        List<MoonPosition> ephemerides = new ArrayList<>();
-        ZonedDateTime currentTime = startDate;
-        while (currentTime.isBefore(endDate)) {
-            obs.setCurrentTime(currentTime);
-            MoonPosition eph = getPosition(obs);
-            ephemerides.add(eph);
-
-            currentTime = currentTime.plusMinutes(intervalMinutes);
-        }
-
-        obs.setCurrentTime(endDate);
-        MoonPosition eph = getPosition(obs);
-        ephemerides.add(eph);
-
-        return ephemerides;
+    public MoonPosition position(Location location, Instant instant) {
+        Objects.requireNonNull(location, "location");
+        SkyFrame frame = new SkyFrame(instant);
+        Equatorial eq = moonpos(frame);
+        MathUtils.Horizontal h = eq.horizontal(frame, location);
+        double phase = phaseDegrees(eq, SunPositionCalculator.coordinates(frame));
+        return new MoonPosition(instant, eq.raHours, eq.decDegrees, h.altitudeDegrees,
+                h.azimuthDegrees, eq.distance, phase, illuminationPercent(phase));
     }
 
-    public MoonPosition getPosition(Observatory obs) {
-        String siteName = FormatUtils.sitename(obs);
-
-        SkyFrame frame = new SkyFrame(obs.getCurrentTime().toInstant());
-        Equatorial moon = moonpos(frame);
-        MathUtils.Horizontal h = horizon(obs, frame, moon);
-        double phase = phaseDegrees(moon, SunPositionCalculator.coordinates(frame));
-        String ra = FormatUtils.hmdstring(moon.raHours);
-        String dec = FormatUtils.anglestring(moon.decDegrees, false);
-        String altitude = FormatUtils.anglestring(h.altitudeDegrees, false);
-        String azimuth = h.azimuthDegrees.isPresent() ? FormatUtils.anglestring(h.azimuthDegrees.getAsDouble(), true) : null;
-        String dist = String.valueOf(moon.distance);
-
-        String pa = String.valueOf(Math.round(phase));
-        String ip = String.valueOf(Math.round(illuminationPercent(phase)));
-
-        RiseSetTimes riseSetTimes = moonrise(obs);
-
-        MoonPosition eph = new MoonPosition();
-        eph.setSiteName(siteName);
-        eph.setDate(obs.getCurrentTime());
-        eph.setRa(ra);
-        eph.setDec(dec);
-        eph.setAltitude(altitude);
-        eph.setAzimuth(azimuth);
-        eph.setDistance(dist);
-        eph.setPhaseAngle(pa);
-        eph.setIlluminatedPercentage(ip);
-        eph.setRiseTime(riseSetTimes.getRise());
-        eph.setSetTime(riseSetTimes.getSet());
-        eph.setRiseSetStatus(riseSetTimes.getStatus());
-
-        return eph;
-    }
-
-    public MoonPosition getPosition(Observatory obs, ZonedDateTime time) {
-        obs.setCurrentTime(time);
-        return getPosition(obs);
+    public List<MoonPosition> sample(Location location, Instant start, Instant end, Duration step) {
+        Objects.requireNonNull(location, "location");
+        return Sampler.sample(start, end, step, t -> position(location, t));
     }
 }

@@ -16,147 +16,36 @@
  */
 package com.singulariti.os.ephemeris.domain;
 
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.Instant;
+import java.util.OptionalDouble;
 
-/**
- *
- * @author John
- */
-public class MoonPosition {
+public final class MoonPosition extends Position {
+    private final double distanceKm;
+    private final double phaseAngleDegrees;
+    private final double illuminationPercent;
 
-    private String siteName;
-    private ZonedDateTime date;
-    private String ra;
-    private String dec;
-    private String altitude;
-    private String azimuth;
-    private String distance;
-    private String phaseAngle;
-    private String illuminatedPercentage;
-    private ZonedDateTime riseTime;
-    private ZonedDateTime setTime;
-    private RiseSetStatus riseSetStatus;
-
-    public MoonPosition() {
-    }
-
-    public String getSiteName() {
-        return siteName;
-    }
-
-    public ZonedDateTime getDate() {
-        return date;
-    }
-
-    public String getRa() {
-        return ra;
-    }
-
-    public String getDec() {
-        return dec;
-    }
-
-    public String getAltitude() {
-        return altitude;
-    }
-
-    public String getAzimuth() {
-        return azimuth;
-    }
-
-    public String getDistance() {
-        return distance;
-    }
-
-    public String getPhaseAngle() {
-        return phaseAngle;
-    }
-
-    public String getIlluminatedPercentage() {
-        return illuminatedPercentage;
-    }
-
-    public ZonedDateTime getRiseTime() {
-        return riseTime;
-    }
-
-    public ZonedDateTime getSetTime() {
-        return setTime;
-    }
-
-    public RiseSetStatus getRiseSetStatus() {
-        return riseSetStatus;
-    }
-
-    public void setSiteName(String siteName) {
-        this.siteName = siteName;
-    }
-
-    public void setDate(ZonedDateTime date) {
-        this.date = date;
-    }
-
-    public void setRa(String ra) {
-        this.ra = ra;
-    }
-
-    public void setDec(String dec) {
-        this.dec = dec;
-    }
-
-    public void setAltitude(String altitude) {
-        this.altitude = altitude;
-    }
-
-    public void setAzimuth(String azimuth) {
-        this.azimuth = azimuth;
-    }
-
-    public void setDistance(String distance) {
-        this.distance = distance;
-    }
-
-    public void setPhaseAngle(String phaseAngle) {
-        this.phaseAngle = phaseAngle;
-    }
-
-    public void setIlluminatedPercentage(String illuminatedPercentage) {
-        this.illuminatedPercentage = illuminatedPercentage;
-    }
-
-    public void setRiseTime(ZonedDateTime riseTime) {
-        this.riseTime = riseTime;
-    }
-
-    public void setSetTime(ZonedDateTime setTime) {
-        this.setTime = setTime;
-    }
-
-    public void setRiseSetStatus(RiseSetStatus riseSetStatus) {
-        this.riseSetStatus = riseSetStatus;
-    }
-
-    @Override
-    public String toString() {
-        String d = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss z").format(date);
-        //date ra dec alt az earthdist risetime settime civildawn civildusk nautdawn nautdusk astdawn astdusk
-        String str = String.format("%20s | %15s | %10s | %15s | %15s | %15s | %15s | %15s | %15s | %15s |",
-                d, ra, dec, altitude, azimuth, distance, phaseAngle, illuminatedPercentage, formatEvent(riseTime), formatEvent(setTime));
-        return str;
-    }
-
-    private String formatEvent(ZonedDateTime eventTime) {
-        if (eventTime != null) {
-            return DateTimeFormatter.ofPattern("dd-MM HH:mm z").format(eventTime);
+    public MoonPosition(Instant instant, double rightAscensionHours, double declinationDegrees,
+                         double altitudeDegrees, OptionalDouble azimuthDegrees,
+                         double distanceKm, double phaseAngleDegrees, double illuminationPercent) {
+        super(instant, rightAscensionHours, declinationDegrees, altitudeDegrees, azimuthDegrees);
+        if (!(phaseAngleDegrees >= 0 && phaseAngleDegrees <= 180)
+                || !(illuminationPercent >= 0 && illuminationPercent <= 100)) {
+            throw new IllegalArgumentException("Invalid lunar phase");
         }
-        return riseSetStatus == null ? "" : riseSetStatus.name();
+        this.distanceKm = distance(distanceKm);
+        this.phaseAngleDegrees = phaseAngleDegrees;
+        this.illuminationPercent = illuminationPercent;
     }
 
-    public static String header() {
-        String str = String.format("%20s | %15s | %10s | %15s | %15s | %15s | %15s | %15s | %15s | %15s |",
-                "Date", "RA", "DEC", "Altitude", "Azimuth", "Distance (kM)", "Phase Angle", "Illuminated %", "Rise", "Set");
-        return str;
+    public double getDistanceKm() {
+        return distanceKm;
     }
 
+    public double getPhaseAngleDegrees() {
+        return phaseAngleDegrees;
+    }
+
+    public double getIlluminationPercent() {
+        return illuminationPercent;
+    }
 }

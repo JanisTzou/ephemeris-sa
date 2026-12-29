@@ -16,138 +16,28 @@
  */
 package com.singulariti.os.ephemeris.domain;
 
-import java.time.ZonedDateTime;
-import java.time.format.DateTimeFormatter;
+import java.time.Instant;
+import java.util.Objects;
+import java.util.OptionalDouble;
 
-/**
- *
- * @author John
- */
-public class PlanetPosition {
+public final class PlanetPosition extends Position {
+    private final Planet planet;
+    private final double distanceAu;
 
-    private String name;
-    private ZonedDateTime date;
-    private String ra;
-    private String dec;
-    private String altitude;
-    private String azimuth;
-    private String distance;
-    private ZonedDateTime rise;
-    private ZonedDateTime transit;
-    private ZonedDateTime set;
-    private RiseSetStatus riseSetStatus;
-
-    public PlanetPosition() {
+    public PlanetPosition(Instant instant, double rightAscensionHours, double declinationDegrees,
+                           double altitudeDegrees, OptionalDouble azimuthDegrees,
+                           Planet planet, double distanceAu) {
+        super(instant, rightAscensionHours, declinationDegrees, altitudeDegrees, azimuthDegrees);
+        if (planet == Planet.EARTH) throw new IllegalArgumentException("Earth is the observer");
+        this.planet = Objects.requireNonNull(planet, "planet");
+        this.distanceAu = distance(distanceAu);
     }
 
-    public String getName() {
-        return name;
+    public Planet getPlanet() {
+        return planet;
     }
 
-    public void setName(String name) {
-        this.name = name;
+    public double getDistanceAu() {
+        return distanceAu;
     }
-
-    public ZonedDateTime getDate() {
-        return date;
-    }
-
-    public void setDate(ZonedDateTime date) {
-        this.date = date;
-    }
-
-    public String getRa() {
-        return ra;
-    }
-
-    public void setRa(String ra) {
-        this.ra = ra;
-    }
-
-    public String getDec() {
-        return dec;
-    }
-
-    public void setDec(String dec) {
-        this.dec = dec;
-    }
-
-    public String getAltitude() {
-        return altitude;
-    }
-
-    public void setAltitude(String altitude) {
-        this.altitude = altitude;
-    }
-
-    public String getAzimuth() {
-        return azimuth;
-    }
-
-    public void setAzimuth(String azimuth) {
-        this.azimuth = azimuth;
-    }
-
-    public String getDistance() {
-        return distance;
-    }
-
-    public void setDistance(String distance) {
-        this.distance = distance;
-    }
-
-    public ZonedDateTime getRise() {
-        return rise;
-    }
-
-    public void setRise(ZonedDateTime rise) {
-        this.rise = rise;
-    }
-
-    public ZonedDateTime getTransit() {
-        return transit;
-    }
-
-    public void setTransit(ZonedDateTime transit) {
-        this.transit = transit;
-    }
-
-    public ZonedDateTime getSet() {
-        return set;
-    }
-
-    public void setSet(ZonedDateTime set) {
-        this.set = set;
-    }
-
-    public RiseSetStatus getRiseSetStatus() {
-        return riseSetStatus;
-    }
-
-    public void setRiseSetStatus(RiseSetStatus riseSetStatus) {
-        this.riseSetStatus = riseSetStatus;
-    }
-
-    @Override
-    public String toString() {
-        String d = DateTimeFormatter.ofPattern("dd-MM-yyyy HH:mm:ss z").format(date);
-        //date ra dec alt az earthdist risetime settime civildawn civildusk nautdawn nautdusk astdawn astdusk
-        String str = String.format("%20s | %15s | %10s | %15s | %15s | %15s | %15s | %15s | %15s |",
-                d, ra, dec, altitude, azimuth, distance, formatEvent(rise), formatEvent(transit), formatEvent(set));
-        return str;
-    }
-
-    private String formatEvent(ZonedDateTime eventTime) {
-        if (eventTime != null) {
-            return DateTimeFormatter.ofPattern("dd-MM HH:mm z").format(eventTime);
-        }
-        return riseSetStatus == null ? "" : riseSetStatus.name();
-    }
-
-    public static String header() {
-        String str = String.format("%20s | %15s | %10s | %15s | %15s | %15s | %15s | %15s | %15s |",
-                "Date", "RA", "DEC", "Altitude", "Azimuth", "Distance", "Rise", "Transit", "Set");
-        return str;
-    }
-
 }

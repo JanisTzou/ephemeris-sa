@@ -1,5 +1,7 @@
 package com.singulariti.os.ephemeris;
 
+import com.singulariti.os.ephemeris.domain.*;
+import com.singulariti.os.ephemeris.utils.PlanetCatalog;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
@@ -54,24 +56,45 @@ public class AstronomyReferenceTest {
         }
     }
 
-    static final class Position {
-        final double raHours, dec, altitude;
-        final Double azimuth, distance, phase, illumination;
-
-        Position(double raHours, double dec, double altitude, Double azimuth, Double distance,
-                 Double phase, Double illumination) {
-            this.raHours = raHours;
-            this.dec = dec;
-            this.altitude = altitude;
-            this.azimuth = azimuth;
-            this.distance = distance;
-            this.phase = phase;
-            this.illumination = illumination;
+    private Position observe(String body, Location location, Instant t) {
+        switch (body) {
+            case "Sun": return new SunPositionCalculator().position(location, t);
+            case "Moon": return new MoonPositionCalculator().position(location, t);
+            default:
+                if (body.startsWith("star-")) {
+                    Star star = LegacyReference.star(body);
+                    StarPosition p = new StarPositionCalculator().position(location, t, star);
+                    assertSame(body + " catalog identity", star, p.getStar());
+                    return p;
+                }
+                Planet planet = PlanetCatalog.byName(body);
+                PlanetPosition p = new PlanetPositionCalculator().position(location, t, planet);
+                assertSame(body + " target", planet, p.getPlanet());
+                return p;
         }
+    }
 
-        List<Double> values() {
-            return Arrays.asList(raHours, dec, altitude, azimuth, distance, phase, illumination);
+    private List<?> values(Position p) {
+        List<Object> values = new ArrayList<>(Arrays.asList(p.getInstant(), p.getRightAscensionHours(),
+                p.getDeclinationDegrees(), p.getAltitudeDegrees(), p.getAzimuthDegrees()));
+        if (p instanceof MoonPosition) {
+            MoonPosition m = (MoonPosition) p;
+            values.add(m.getDistanceKm());
+            values.add(m.getPhaseAngleDegrees());
+            values.add(m.getIlluminationPercent());
+        } else if (p instanceof SunPosition) {
+            values.add(((SunPosition) p).getDistanceAu());
+        } else if (p instanceof PlanetPosition) {
+            values.add(((PlanetPosition) p).getDistanceAu());
+            values.add(((PlanetPosition) p).getPlanet());
+        } else {
+            values.add(((StarPosition) p).getStar());
         }
+        return values;
+    }
+
+    private Location location(String[] site, ZoneId zone) {
+        return new Location(parseDouble(site[1]), parseDouble(site[2]), zone);
     }
 
     private void position(String[] p, String[] site) {
@@ -79,21 +102,26 @@ public class AstronomyReferenceTest {
         Instant t = Instant.parse(p[3]);
         String family = body.startsWith("star-") ? "Star" : body.equals("Sun") || body.equals("Moon") ? body : "Planet";
         boolean star = family.equals("Star");
-        Position a = LegacyReference.position(body, site, t, ZoneId.of(site[3]));
+        Position a = observe(body, location(site, ZoneId.of(site[3])), t);
+        check.exact(id + ".instant", t, a.getInstant());
         ZoneId other = site[3].equals("UTC") ? ZoneId.of("Europe/Prague") : ZoneOffset.UTC;
-        check.exact(id + ".zone", a.values(), LegacyReference.position(body, site, t, other).values());
+        check.exact(id + ".zone", values(a), values(observe(body, location(site, other), t)));
         double angle = limit(family + ".angle_deg");
         double equatorial = star ? limit("Star.catalog_deg") : angle;
-        check.numeric(id + ".ra", p[4], a.raHours * 15, equatorial, 360);
-        check.numeric(id + ".dec", p[5], a.dec, equatorial, 0);
-        check.numeric(id + ".alt", p[6], a.altitude, angle, 0);
-        check.numeric(id + ".az", p[7], a.azimuth, limit(star ? "Star.azimuth_deg" : "azimuth_deg"), 360);
-        if (!star) check.numeric(id + ".distance", p[8], a.distance, limit(family + ".distance_" + p[9]), 0);
-        if (body.equals("Moon")) {
-            check.numeric(id + ".phase", p[10], a.phase, limit("Moon.phase_deg"), 0);
-            check.numeric(id + ".illumination", p[11], a.illumination, limit("Moon.illumination_pct"), 0);
+        check.numeric(id + ".ra", p[4], a.getRightAscensionHours() * 15, equatorial, 360);
+        check.numeric(id + ".dec", p[5], a.getDeclinationDegrees(), equatorial, 0);
+        check.numeric(id + ".alt", p[6], a.getAltitudeDegrees(), angle, 0);
+        check.numeric(id + ".az", p[7], a.getAzimuthDegrees().isPresent() ? a.getAzimuthDegrees().getAsDouble() : null,
+                 limit(star ? "Star.azimuth_deg" : "azimuth_deg"), 360);
+        if (!star) {
+            double distance = a instanceof MoonPosition ? ((MoonPosition) a).getDistanceKm()
+                    : a instanceof SunPosition ? ((SunPosition) a).getDistanceAu() : ((PlanetPosition) a).getDistanceAu();
+            check.numeric(id + ".distance", p[8], distance, limit(family + ".distance_" + p[9]), 0);
         }
-        check.errors.put(id + ".numericApi", "No numeric observation result");
+        if (body.equals("Moon")) {
+            check.numeric(id + ".phase", p[10], ((MoonPosition) a).getPhaseAngleDegrees(), limit("Moon.phase_deg"), 0);
+            check.numeric(id + ".illumination", p[11], ((MoonPosition) a).getIlluminationPercent(), limit("Moon.illumination_pct"), 0);
+        }
     }
 
     static final class Day {
@@ -128,30 +156,32 @@ public class AstronomyReferenceTest {
         String id = row[0];
         Instant start = Instant.parse(row[2]), end = Instant.parse(row[3]);
         Duration step = Duration.parse(row[4]);
-        check.errors.put(id + ".sampler", "No Instant/Duration sampler");
-        if (step.isNegative() || step.isZero()) {
-            assertEquals(id + " unsafe legacy step", "IllegalArgumentException", row[5]);
-            return;
-        }
-        // A whole minute gives the same endpoints for equality and an oversized step.
-        boolean wholeMinutes = step.equals(Duration.ofMinutes(step.toMinutes()));
-        if (!wholeMinutes && step.compareTo(Duration.between(start, end)) < 0) {
-            assertEquals("Unbound fractional case", "partial", id);
-            return;
-        }
-        int minutes = Math.max(1, (int) step.toMinutes());
-        if (end.isBefore(start)) {
-            for (String body : Arrays.asList("Sun", "Moon", "Mars", "star-030")) {
-                check.exact(id + "." + body, row[5], LegacyReference.samples(body, site, start, end, minutes));
-            }
-            return;
-        }
-        List<Instant> expected = new ArrayList<>();
-        for (Instant t = start; t.isBefore(end); t = t.plus(step)) expected.add(t);
-        expected.add(end);
-        assertEquals(id + " sample count", Integer.parseInt(row[5]), expected.size());
+        Location location = location(site, ZoneId.of(site[3]));
         for (String body : Arrays.asList("Sun", "Moon", "Mars", "star-030")) {
-            check.exact(id + "." + body, expected, LegacyReference.samples(body, site, start, end, minutes));
+            String key = id + "." + body;
+            if (row[5].equals("IllegalArgumentException")) {
+                assertThrows(key + " invalid bounds or step", IllegalArgumentException.class,
+                        () -> sample(body, location, start, end, step));
+                continue;
+            }
+            List<? extends Position> samples = sample(body, location, start, end, step);
+            assertEquals(key + " sample count", Integer.parseInt(row[5]), samples.size());
+            assertThrows(key + " result mutation", UnsupportedOperationException.class, samples::clear);
+            for (int i = 0; i < samples.size(); i++) {
+                Instant t = i == samples.size() - 1 ? end : start.plus(step.multipliedBy(i));
+                Position p = samples.get(i);
+                assertEquals(key + " elapsed step " + i, t, p.getInstant());
+                assertEquals(key + " observation " + i, values(observe(body, location, t)), values(p));
+            }
+        }
+    }
+
+    private List<? extends Position> sample(String body, Location location, Instant start, Instant end, Duration step) {
+        switch (body) {
+            case "Sun": return new SunPositionCalculator().sample(location, start, end, step);
+            case "Moon": return new MoonPositionCalculator().sample(location, start, end, step);
+            case "Mars": return new PlanetPositionCalculator().sample(location, start, end, step, Planet.MARS);
+            default: return new StarPositionCalculator().sample(location, start, end, step, LegacyReference.star(body));
         }
     }
 

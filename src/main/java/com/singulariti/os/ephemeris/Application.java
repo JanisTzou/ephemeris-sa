@@ -16,126 +16,38 @@
  */
 package com.singulariti.os.ephemeris;
 
-import com.singulariti.os.ephemeris.domain.MoonPosition;
-import com.singulariti.os.ephemeris.domain.Observatory;
-import com.singulariti.os.ephemeris.domain.Place;
+import com.singulariti.os.ephemeris.domain.Location;
 import com.singulariti.os.ephemeris.domain.Planet;
-import com.singulariti.os.ephemeris.domain.PlanetPosition;
-import com.singulariti.os.ephemeris.domain.Pole;
+import com.singulariti.os.ephemeris.domain.Position;
 import com.singulariti.os.ephemeris.domain.Star;
-import com.singulariti.os.ephemeris.domain.StarPosition;
-import com.singulariti.os.ephemeris.domain.SunPosition;
-import com.singulariti.os.ephemeris.utils.FormatUtils;
-import com.singulariti.os.ephemeris.utils.PlanetCatalog;
 import com.singulariti.os.ephemeris.utils.StarCatalog;
+import java.time.Duration;
+import java.time.Instant;
 import java.time.ZoneId;
-import java.time.ZonedDateTime;
 import java.util.List;
-import java.util.TimeZone;
+import java.util.Locale;
 
-/**
- *
- * @author John
- */
 public class Application {
-
-    public Application() {
-    }
-
-    public void generateSunEphemeris(Observatory obs, ZonedDateTime start, ZonedDateTime end) {
-        SunPositionCalculator sun = new SunPositionCalculator();
-        List<SunPosition> ephemerides = sun.getEphemeris(obs, start, end, 10);
-        printSunEphemeris(ephemerides);
-    }
-
-    void printSunEphemeris(List<SunPosition> ephs) {
-        System.out.println(SunPosition.header());
-        ephs.stream().forEach(e -> System.out.println(e));
-    }
-
-    public void generatePlanetEphemeris(Planet planet, Observatory obs, ZonedDateTime start, ZonedDateTime end) {
-        PlanetPositionCalculator planetCalc = new PlanetPositionCalculator();
-        List<PlanetPosition> ephemerides = planetCalc.getEphemeris(planet, obs, start, end, 10);
-        printPlanetEphemeris(ephemerides);
-    }
-
-    void printPlanetEphemeris(List<PlanetPosition> ephs) {
-        System.out.println(PlanetPosition.header());
-        ephs.stream().forEach(e -> System.out.println(e));
-    }
-
-    public void generateMoonEphemeris(Observatory obs, ZonedDateTime start, ZonedDateTime end) {
-        MoonPositionCalculator moonCalc = new MoonPositionCalculator();
-        List<MoonPosition> ephemerides = moonCalc.getEphemeris(obs, start, end, 10);
-        printMoonEphemeris(ephemerides);
-    }
-
-    void printMoonEphemeris(List<MoonPosition> ephs) {
-        System.out.println(MoonPosition.header());
-        ephs.stream().forEach(e -> System.out.println(e));
-    }
-
-    public void generateStarEphemeris(Star star, Observatory obs, ZonedDateTime start, ZonedDateTime end) {
-        StarPositionCalculator starCalc = new StarPositionCalculator();
-        List<StarPosition> ephemerides = starCalc.getEphemeris(star, obs, start, end, 10);
-        printStarEphemeris(ephemerides);
-    }
-
-    void printStarEphemeris(List<StarPosition> ephs) {
-        System.out.println(StarPosition.header());
-        ephs.stream().forEach(e -> System.out.println(e));
-    }
-
-    /**
-     * @param args the command line arguments
-     */
     public static void main(String[] args) {
-        System.out.println(Math.ceil((12 - 9) / 2.0));
-        double latitude = 13.0068;
-        double longitude = 76.0996;
+        Location site = new Location(13.0068, 76.0996, ZoneId.of("Asia/Kolkata"));
+        Instant start = Instant.parse("2017-11-06T18:30:00Z");
+        Instant end = start.plus(Duration.ofHours(1));
+        Duration step = Duration.ofMinutes(10);
+        Star star = StarCatalog.byIdAndConstellation("a", "cas");
 
-        String strLat = FormatUtils.llstring(latitude);
-        String strLng = FormatUtils.llstring(longitude);
-
-        ZonedDateTime start = ZonedDateTime.of(2017, 11, 7, 0, 0, 0, 0, ZoneId.of("Asia/Kolkata"));
-        ZonedDateTime end = start.plusHours(1);
-
-        Place place = new Place("Hassan", latitude, Pole.NORTH, longitude, Pole.EAST, TimeZone.getTimeZone("Asia/Kolkata"), "", "");
-        Observatory obs = new Observatory(place, start);
-
-        System.out.println("Latitude: " + obs.getLatitude() + " - " + strLat);
-        System.out.println("Longitude: " + obs.getLongitude() + " - " + strLng);
-
-        Application application = new Application();
-
-        System.out.println("=========================================================================================");
-        System.out.println(" SUN");
-        System.out.println("=========================================================================================");
-
-        application.generateSunEphemeris(obs, start, end);
-
-        System.out.println("=========================================================================================");
-        System.out.println(" MARS");
-        System.out.println("=========================================================================================");
-
-        Planet mars = PlanetCatalog.byName("Mars");
-        application.generatePlanetEphemeris(mars, obs, start, end);
-
-        System.out.println("=========================================================================================");
-        System.out.println(" MOON");
-        System.out.println("=========================================================================================");
-
-        application.generateMoonEphemeris(obs, start, end);
-
-        System.out.println("=========================================================================================");
-        System.out.println(" CAS A");
-        System.out.println("=========================================================================================");
-
-        Star casA = StarCatalog.byIdAndConstellation("a", "cas");
-        if (casA != null) {
-            application.generateStarEphemeris(casA, obs, start, end);
-        }
-
+        print("Sun", new SunPositionCalculator().sample(site, start, end, step));
+        print("Mars", new PlanetPositionCalculator().sample(site, start, end, step, Planet.MARS));
+        print("Moon", new MoonPositionCalculator().sample(site, start, end, step));
+        print(star.getTraditionalName(), new StarPositionCalculator().sample(site, start, end, step, star));
     }
 
+    private static void print(String body, List<? extends Position> positions) {
+        System.out.println(body + "  UTC  RA (h)  declination (deg)  altitude (deg)  azimuth (deg)");
+        for (Position p : positions) {
+            String azimuth = p.getAzimuthDegrees().isPresent()
+                    ? String.format(Locale.ROOT, "%.4f", p.getAzimuthDegrees().getAsDouble()) : "undefined";
+            System.out.printf(Locale.ROOT, "%s  %.6f  %.4f  %.4f  %s%n", p.getInstant(),
+                    p.getRightAscensionHours(), p.getDeclinationDegrees(), p.getAltitudeDegrees(), azimuth);
+        }
+    }
 }

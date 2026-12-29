@@ -36,9 +36,9 @@ public class StarCatalogTest {
         assertEquals("a", star.getId());
         assertEquals("UMI", star.getConstellation());
         assertEquals("Polaris", star.getTraditionalName());
-        assertEquals("02:31:13", star.getRa());
-        assertEquals("+89:15:00", star.getDe());
-        assertEquals("204", star.getMg());
+        assertEquals("Polaris RA", 2 + 31.0 / 60 + 13.0 / 3600, star.getRightAscensionHours(), 1e-14);
+        assertEquals("Polaris declination", 89.25, star.getDeclinationDegrees(), 0);
+        assertEquals("Polaris magnitude", 2.04, star.getMagnitude(), 0);
         assertEquals("SD", star.getType());
         assertEquals("F8", star.getSpec());
     }
