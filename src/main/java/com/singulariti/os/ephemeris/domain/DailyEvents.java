@@ -74,7 +74,7 @@ public final class DailyEvents {
 
             Map<Threshold, RiseSetStatus> result = new EnumMap<>(Threshold.class);
             this.initiallyAbove.forEach((threshold, above) -> result.put(threshold, above
-                    ? RiseSetStatus.ALWAYS_ABOVE_HORIZON : RiseSetStatus.ALWAYS_BELOW_HORIZON));
+                    ? RiseSetStatus.ALWAYS_ABOVE : RiseSetStatus.ALWAYS_BELOW));
             Map<Threshold, Boolean> state = new EnumMap<>(this.initiallyAbove);
             for (Event event : ordered) {
                 if (event.instant.isBefore(start) || !event.instant.isBefore(end)) {
@@ -87,7 +87,7 @@ public final class DailyEvents {
                     throw new IllegalArgumentException("Inconsistent crossing at " + event.instant);
                 }
                 RiseSetStatus previous = result.get(event.threshold);
-                if (previous == RiseSetStatus.ALWAYS_ABOVE_HORIZON || previous == RiseSetStatus.ALWAYS_BELOW_HORIZON) {
+                if (previous == RiseSetStatus.ALWAYS_ABOVE || previous == RiseSetStatus.ALWAYS_BELOW) {
                     result.put(event.threshold, rising ? RiseSetStatus.NO_SET : RiseSetStatus.NO_RISE);
                 } else {
                     result.put(event.threshold, RiseSetStatus.NORMAL);

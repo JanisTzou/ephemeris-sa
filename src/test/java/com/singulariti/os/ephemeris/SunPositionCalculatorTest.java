@@ -19,6 +19,7 @@ package com.singulariti.os.ephemeris;
 import com.singulariti.os.ephemeris.domain.DailyEvents;
 import com.singulariti.os.ephemeris.domain.DailyEvents.Period;
 import com.singulariti.os.ephemeris.domain.Location;
+import com.singulariti.os.ephemeris.domain.RiseSetStatus;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import org.junit.Test;
@@ -41,6 +42,8 @@ public class SunPositionCalculatorTest {
                 2, first.getEvents().stream().filter(e -> e.getThreshold().get() == NAUTICAL).count());
         assertFalse("Nautical dusk belongs to excluded interval", second.getInitiallyAbove().get(NAUTICAL));
         assertTrue("Reentry stays below nautical", second.getEvents().isEmpty());
+        assertEquals(RiseSetStatus.ALWAYS_BELOW, second.getStatuses().get(HORIZON));
+        assertEquals(RiseSetStatus.ALWAYS_ABOVE, second.getStatuses().get(ASTRONOMICAL));
     }
 
     @Test

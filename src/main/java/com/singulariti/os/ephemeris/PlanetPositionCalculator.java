@@ -36,18 +36,13 @@ import static com.singulariti.os.ephemeris.utils.MathUtils.*;
  */
 public class PlanetPositionCalculator {
 
-    private static void requireTarget(Planet planet) {
-        Objects.requireNonNull(planet, "planet");
-        if (planet == Planet.EARTH) throw new IllegalArgumentException("Earth is the observer");
-    }
-
     static Equatorial coordinates(Planet planet, SkyFrame frame) {
-        requireTarget(planet);
+        OrbitalElements orbit = OrbitalElements.of(planet);
         double t = frame.centuries;
-        Coord3D earth = helios(Planet.EARTH, t);
+        Coord3D earth = helios(OrbitalElements.EARTH, t);
         double delay = 0;
         for (int i = 0; i < 6; i++) {
-            Coord3D body = helios(planet, t - delay / 36525);
+            Coord3D body = helios(orbit, t - delay / 36525);
             double distance = length(body.x - earth.x, body.y - earth.y,
                     body.z - earth.z);
             double next = distance * SkyFrame.LIGHT_DAYS_PER_AU;
@@ -68,8 +63,7 @@ public class PlanetPositionCalculator {
         throw new ArithmeticException("Kepler equation did not converge");
     }
 
-    static Coord3D helios(Planet planet, double centuries) {
-        OrbitalElements orbit = OrbitalElements.of(planet);
+    static Coord3D helios(OrbitalElements orbit, double centuries) {
         double node = orbit.nodeDegrees(centuries);
         double inclination = orbit.inclinationDegrees(centuries);
         double perihelion = orbit.perihelionDegrees(centuries);
@@ -98,8 +92,8 @@ public class PlanetPositionCalculator {
         double distance = length(x, y, z);
         // First-order annual aberration from the Earth's motion during light travel.
         double stepDays = 0.01;
-        Coord3D before = helios(Planet.EARTH, frame.centuries - stepDays / 36525);
-        Coord3D after = helios(Planet.EARTH, frame.centuries + stepDays / 36525);
+        Coord3D before = helios(OrbitalElements.EARTH, frame.centuries - stepDays / 36525);
+        Coord3D after = helios(OrbitalElements.EARTH, frame.centuries + stepDays / 36525);
         double scale = distance * SkyFrame.LIGHT_DAYS_PER_AU / (2 * stepDays);
         x += scale * (after.x - before.x);
         y += scale * (after.y - before.y);
@@ -110,7 +104,7 @@ public class PlanetPositionCalculator {
     public DailyEvents events(Location location, LocalDate date, Planet planet) {
         Objects.requireNonNull(location, "location");
         Objects.requireNonNull(date, "date");
-        requireTarget(planet);
+        Objects.requireNonNull(planet, "planet");
         return CrossingSearch.day(date, location.getZone(),
                 Collections.singletonMap(DailyEvents.Threshold.HORIZON, instant -> {
                     SkyFrame frame = new SkyFrame(instant);

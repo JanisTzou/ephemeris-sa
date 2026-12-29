@@ -20,7 +20,6 @@ public class NumericAstronomyTest {
         Locale original = Locale.getDefault();
         try {
             for (Planet planet : Planet.values()) {
-                if (planet == Planet.EARTH) continue;
                 Equatorial first = PlanetPositionCalculator.coordinates(planet, frame);
                 Locale.setDefault(Locale.forLanguageTag("cs-CZ"));
                 Equatorial next = PlanetPositionCalculator.coordinates(planet, new SkyFrame(NOON));
@@ -32,8 +31,6 @@ public class NumericAstronomyTest {
         } finally {
             Locale.setDefault(original);
         }
-        assertThrows("Earth cannot observe itself", IllegalArgumentException.class,
-                () -> PlanetPositionCalculator.coordinates(Planet.EARTH, frame));
     }
 
     @Test

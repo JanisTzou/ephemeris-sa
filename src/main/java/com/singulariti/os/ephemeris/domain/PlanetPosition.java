@@ -28,7 +28,6 @@ public final class PlanetPosition extends Position {
                            double altitudeDegrees, OptionalDouble azimuthDegrees,
                            Planet planet, double distanceAu) {
         super(instant, rightAscensionHours, declinationDegrees, altitudeDegrees, azimuthDegrees);
-        if (planet == Planet.EARTH) throw new IllegalArgumentException("Earth is the observer");
         this.planet = Objects.requireNonNull(planet, "planet");
         this.distanceAu = distance(distanceAu);
     }

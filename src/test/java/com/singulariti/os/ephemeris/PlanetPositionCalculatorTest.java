@@ -49,8 +49,8 @@ public class PlanetPositionCalculatorTest {
 
     @Test
     public void transitDoesNotChangePolarStates() {
-        checkPolar(Planet.MERCURY, date, RiseSetStatus.ALWAYS_BELOW_HORIZON);
-        checkPolar(Planet.URANUS, LocalDate.of(2020, 6, 21), RiseSetStatus.ALWAYS_ABOVE_HORIZON);
+        checkPolar(Planet.MERCURY, date, RiseSetStatus.ALWAYS_BELOW);
+        checkPolar(Planet.URANUS, LocalDate.of(2020, 6, 21), RiseSetStatus.ALWAYS_ABOVE);
     }
 
     private void checkPolar(Planet planet, LocalDate date, RiseSetStatus status) {
@@ -71,6 +71,5 @@ public class PlanetPositionCalculatorTest {
         assertThrows("location", NullPointerException.class, () -> calculator.events(null, date, Planet.MARS));
         assertThrows("date", NullPointerException.class, () -> calculator.events(hassan, null, Planet.MARS));
         assertThrows("planet", NullPointerException.class, () -> calculator.events(apia, skip, null));
-        assertThrows("Earth", IllegalArgumentException.class, () -> calculator.events(apia, skip, Planet.EARTH));
     }
 }

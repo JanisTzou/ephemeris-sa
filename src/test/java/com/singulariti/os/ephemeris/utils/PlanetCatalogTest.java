@@ -51,6 +51,11 @@ public class PlanetCatalogTest {
     }
 
     @Test
+    public void earthIsNotAnObservationTarget() {
+        assertThrows(IllegalArgumentException.class, () -> PlanetCatalog.byName("Earth"));
+    }
+
+    @Test
     public void nullLookupArgumentsAreRejected() {
         assertThrows(NullPointerException.class, () -> PlanetCatalog.byName(null));
     }

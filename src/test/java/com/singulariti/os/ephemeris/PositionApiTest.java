@@ -4,6 +4,7 @@ import com.singulariti.os.ephemeris.domain.*;
 import com.singulariti.os.ephemeris.utils.StarCatalog;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.Locale;
 import java.util.OptionalDouble;
@@ -87,10 +88,19 @@ public class PositionApiTest {
     }
 
     @Test
+    public void everyPlanetSupportsAllOperations() {
+        LocalDate date = t.atZone(site.getZone()).toLocalDate();
+        assertEquals(7, Planet.values().length);
+        for (Planet target : Planet.values()) {
+            assertSame(target, planets.position(site, t, target).getPlanet());
+            assertSame(target, planets.sample(site, t, t, Duration.ofHours(1), target).get(0).getPlanet());
+            assertEquals(date, planets.events(site, date, target).getDate());
+        }
+    }
+
+    @Test
     public void rejectInvalidTargetsAndNullInputs() {
         Duration step = Duration.ofHours(1);
-        assertThrows("Earth position", IllegalArgumentException.class, () -> planets.position(site, t, Planet.EARTH));
-        assertThrows("Earth sample", IllegalArgumentException.class, () -> planets.sample(site, t, t, step, Planet.EARTH));
         assertThrows("Missing star", NullPointerException.class, () -> stars.position(site, t, null));
         assertThrows("Missing planet", NullPointerException.class, () -> planets.position(site, t, null));
         assertThrows("Missing sample planet", NullPointerException.class, () -> planets.sample(site, t, t, step, null));

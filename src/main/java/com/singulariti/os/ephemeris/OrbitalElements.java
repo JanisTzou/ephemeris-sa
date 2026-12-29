@@ -22,6 +22,8 @@ import java.util.EnumMap;
 final class OrbitalElements {
     private static final EnumMap<Planet, OrbitalElements> ELEMENTS = new EnumMap<>(Planet.class);
 
+    static final OrbitalElements EARTH;
+
     // L, a, e, i, node, perihelion. Periodic rows follow Simon et al. (1994), Table 6.
     static {
         ELEMENTS.put(Planet.MERCURY, new OrbitalElements(new double[][] {
@@ -58,7 +60,7 @@ final class OrbitalElements {
                 {53867, -10, -20, 1473, -27, -71},
                 {28939, -12, -2, 2157, 34, -62}
         }));
-        ELEMENTS.put(Planet.EARTH, new OrbitalElements(new double[][] {
+        EARTH = new OrbitalElements(new double[][] {
                 {100.466449, 36000.7698231, 0.00030368, 0.000000021},
                 {1.000001018, 0.0, 0.0, 0.0},
                 {0.01670862, -0.000042037, -0.0000001236, 0.00000000004},
@@ -74,7 +76,7 @@ final class OrbitalElements {
                 {16368, -41, 24, 32004, 97, -88},
                 {15318, 19, -28, 4387, 55, -112},
                 {32794, -11, 22, 73, -41, -80}
-        }));
+        });
         ELEMENTS.put(Planet.MARS, new OrbitalElements(new double[][] {
                 {355.433275, 19141.6964746, 0.00031097, 0.000000015},
                 {1.523679342, 0.0, 0.0, 0.0},

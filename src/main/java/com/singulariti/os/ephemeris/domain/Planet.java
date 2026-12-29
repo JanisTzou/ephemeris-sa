@@ -19,7 +19,6 @@ package com.singulariti.os.ephemeris.domain;
 public enum Planet {
     MERCURY("Mercury"),
     VENUS("Venus"),
-    EARTH("Earth"),
     MARS("Mars"),
     JUPITER("Jupiter"),
     SATURN("Saturn"),

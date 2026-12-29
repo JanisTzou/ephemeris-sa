@@ -211,7 +211,7 @@ public class AstronomyReferenceTest {
             for (String state : states) {
                 DailyEvents.Threshold threshold = threshold(state.charAt(0));
                 check.exact(key + "." + threshold + ".initial", state.charAt(1) == '+', above.get(threshold));
-                check.exact(key + "." + threshold + ".status", RiseSetStatus.valueOf(state.substring(2)),
+                check.exact(key + "." + threshold + ".status", status(state.substring(2)),
                         period.getStatuses().get(threshold));
             }
             List<Event> events = new ArrayList<>();
@@ -231,6 +231,14 @@ public class AstronomyReferenceTest {
                 events.add(new Event(kind, time.atZone(zone).toOffsetDateTime()));
             }
             check.events(key, eventsOf(periods[i]), events);
+        }
+    }
+
+    private static RiseSetStatus status(String label) {
+        switch (label) {
+            case "ALWAYS_ABOVE_HORIZON": return RiseSetStatus.ALWAYS_ABOVE;
+            case "ALWAYS_BELOW_HORIZON": return RiseSetStatus.ALWAYS_BELOW;
+            default: return RiseSetStatus.valueOf(label);
         }
     }
 

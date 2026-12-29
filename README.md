@@ -11,6 +11,8 @@ with `./gradlew --no-daemon run`.
 
 This release breaks source and binary compatibility. Replace the old calls
 and recompile. No compatibility layer is included.
+For changes to planet targets and threshold statuses, see the
+[enum rollout guide](docs/api-rollout.md).
 
 | Old usage | Replacement |
 | --- | --- |

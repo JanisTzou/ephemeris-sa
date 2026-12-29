@@ -83,8 +83,8 @@ the date and the Sun returns below that threshold in the second period.
 
 For each threshold in a period, both directions in either order mean
 `NORMAL`. Only rises mean `NO_SET`, only sets mean `NO_RISE`. With no
-crossings, the initial state distinguishes `ALWAYS_ABOVE_HORIZON` from
-`ALWAYS_BELOW_HORIZON`. A skipped date has no threshold states.
+crossings, the initial state distinguishes `ALWAYS_ABOVE` from
+`ALWAYS_BELOW`. A skipped date has no threshold states.
 
 The reference target spans local dates 2000–2050. A finite sample cannot
 certify every instant or location. Terrain, actual weather and future

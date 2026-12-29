@@ -19,7 +19,6 @@ package com.singulariti.os.ephemeris;
 import com.singulariti.os.ephemeris.domain.Location;
 import com.singulariti.os.ephemeris.domain.DailyEvents;
 import com.singulariti.os.ephemeris.domain.DailyEvents.Threshold;
-import com.singulariti.os.ephemeris.domain.Planet;
 import com.singulariti.os.ephemeris.domain.SunPosition;
 import com.singulariti.os.ephemeris.utils.MathUtils;
 import static com.singulariti.os.ephemeris.utils.MathUtils.cosd;
@@ -40,7 +39,7 @@ import java.util.Objects;
 public class SunPositionCalculator {
 
     static Equatorial coordinates(SkyFrame frame) {
-        Coord3D earth = PlanetPositionCalculator.helios(Planet.EARTH, frame.centuries);
+        Coord3D earth = PlanetPositionCalculator.helios(OrbitalElements.EARTH, frame.centuries);
         return PlanetPositionCalculator.radecr(new Coord3D(0, 0, 0), earth, frame);
     }
 

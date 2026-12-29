@@ -18,8 +18,8 @@ package com.singulariti.os.ephemeris.domain;
 
 public enum RiseSetStatus {
     NORMAL,
-    ALWAYS_ABOVE_HORIZON,
-    ALWAYS_BELOW_HORIZON,
+    ALWAYS_ABOVE,
+    ALWAYS_BELOW,
     NO_RISE,
     NO_SET
 }
