@@ -41,7 +41,9 @@ public class Application {
         SunPositionCalculator sun = new SunPositionCalculator();
         print("Sun", sun.sample(site, start, end, step));
         print("Sun", sun.events(site, date));
-        print("Mars", new PlanetPositionCalculator().sample(site, start, end, step, Planet.MARS));
+        PlanetPositionCalculator planets = new PlanetPositionCalculator();
+        print("Mars", planets.sample(site, start, end, step, Planet.MARS));
+        print("Mars", planets.events(site, date, Planet.MARS));
         MoonPositionCalculator moon = new MoonPositionCalculator();
         print("Moon", moon.sample(site, start, end, step));
         print("Moon", moon.events(site, date));
@@ -54,7 +56,7 @@ public class Application {
             System.out.println(p.getStart() + " to " + p.getEnd() + "  " + p.getStatuses());
             for (DailyEvents.Event event : p.getEvents()) {
                 System.out.println(event.getInstant().atZone(day.getZone()) + "  "
-                        + event.getThreshold() + "  " + event.getKind());
+                        + event.getThreshold().map(t -> t + "  ").orElse("") + event.getKind());
             }
         }
     }

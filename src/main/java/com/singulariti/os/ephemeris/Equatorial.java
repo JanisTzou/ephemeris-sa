@@ -14,8 +14,11 @@ final class Equatorial {
         this.distance = distance;
     }
 
+    double hourAngleDegrees(SkyFrame frame, Location location) {
+        return 15 * (frame.apparentSiderealHours(location.getLongitudeDegrees()) - raHours);
+    }
+
     MathUtils.Horizontal horizontal(SkyFrame frame, Location location) {
-        double hours = frame.apparentSiderealHours(location.getLongitudeDegrees()) - raHours;
-        return MathUtils.horizontal(hours * 15, decDegrees, location.getLatitudeDegrees());
+        return MathUtils.horizontal(hourAngleDegrees(frame, location), decDegrees, location.getLatitudeDegrees());
     }
 }

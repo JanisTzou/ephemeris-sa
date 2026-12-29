@@ -38,7 +38,7 @@ public class SunPositionCalculatorTest {
         Period second = day.getPeriods().get(1);
         assertTrue("First period starts above nautical", first.getInitiallyAbove().get(NAUTICAL));
         assertEquals("Two crossings leave Sun above nautical",
-                2, first.getEvents().stream().filter(e -> e.getThreshold() == NAUTICAL).count());
+                2, first.getEvents().stream().filter(e -> e.getThreshold().get() == NAUTICAL).count());
         assertFalse("Nautical dusk belongs to excluded interval", second.getInitiallyAbove().get(NAUTICAL));
         assertTrue("Reentry stays below nautical", second.getEvents().isEmpty());
     }

@@ -14,6 +14,7 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.function.BiConsumer;
 import java.util.function.ToDoubleFunction;
 
 final class CrossingSearch {
@@ -24,18 +25,29 @@ final class CrossingSearch {
     }
 
     static DailyEvents day(LocalDate date, ZoneId zone, Map<Threshold, ToDoubleFunction<Instant>> functions) {
+        return day(date, zone, functions, null);
+    }
+
+    static DailyEvents day(LocalDate date, ZoneId zone, Map<Threshold, ToDoubleFunction<Instant>> functions,
+                           ToDoubleFunction<Instant> meridian) {
         List<Period> periods = new ArrayList<>();
         for (CivilDay.Interval interval : CivilDay.periods(date, zone)) {
             Map<Threshold, Boolean> initial = new EnumMap<>(Threshold.class);
             List<Event> events = new ArrayList<>();
-            functions.forEach((threshold, f) -> initial.put(threshold, crossings(interval, threshold, f, events)));
+            functions.forEach((threshold, f) -> initial.put(threshold, crossings(interval, f, (t, upward) ->
+                    events.add(new Event(t, threshold, upward ? Kind.UPWARD : Kind.DOWNWARD)))));
+            if (meridian != null) {
+                crossings(interval, meridian, (t, upward) -> {
+                    if (upward) events.add(Event.upperTransit(t));
+                });
+            }
             periods.add(new Period(interval.start, interval.end, initial, events));
         }
         return new DailyEvents(date, zone, periods);
     }
 
-    private static boolean crossings(CivilDay.Interval interval, Threshold threshold, ToDoubleFunction<Instant> f,
-                                     List<Event> events) {
+    private static boolean crossings(CivilDay.Interval interval, ToDoubleFunction<Instant> f,
+                                     BiConsumer<Instant, Boolean> found) {
         TreeMap<Instant, Double> samples = samples(interval, f);
         boolean initial = false;
         Instant left = null;
@@ -53,7 +65,7 @@ final class CrossingSearch {
             if (left != null && next != above) {
                 Instant root = zero != null ? zero : refine(f, left, right, above);
                 if (!root.isBefore(interval.start) && root.isBefore(interval.end)) {
-                    events.add(new Event(root, threshold, next ? Kind.UPWARD : Kind.DOWNWARD));
+                    found.accept(root, next);
                 }
             }
             left = right;

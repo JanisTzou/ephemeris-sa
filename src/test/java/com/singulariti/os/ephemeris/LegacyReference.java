@@ -1,24 +1,13 @@
 package com.singulariti.os.ephemeris;
 
-import com.singulariti.os.ephemeris.AstronomyReferenceTest.Day;
-import com.singulariti.os.ephemeris.ReferenceChecks.Event;
 import com.singulariti.os.ephemeris.domain.*;
 import com.singulariti.os.ephemeris.utils.*;
 import java.time.*;
-import java.util.Comparator;
 import java.util.Map;
-import java.util.TimeZone;
 
 import static java.lang.Double.parseDouble;
 
 final class LegacyReference {
-    private static Observatory observer(String[] site, Instant t, ZoneId zone) {
-        double lat = parseDouble(site[1]), lon = parseDouble(site[2]);
-        Place place = new Place(site[0], Math.abs(lat), lat < 0 ? Pole.SOUTH : Pole.NORTH,
-                Math.abs(lon), lon < 0 ? Pole.WEST : Pole.EAST, TimeZone.getTimeZone(zone), "", "");
-        return new Observatory(place, t.atZone(zone));
-    }
-
     static Double control(String quantity, String input, Map<String, String[]> sites) {
         String[] parts = input.split(",");
         switch (quantity) {
@@ -59,23 +48,5 @@ final class LegacyReference {
         return new String[]{s.getId(), s.getConstellation(), s.getTraditionalName(),
                 Double.toString(s.getRightAscensionHours()), Double.toString(s.getDeclinationDegrees()),
                 Double.toString(s.getMagnitude()), s.getType(), s.getSpec()};
-    }
-
-    static Day day(String body, String[] site, LocalDate date) {
-        ZoneId zone = ZoneId.of(site[3]);
-        Observatory obs = observer(site, date.atStartOfDay(zone).toInstant(), zone);
-        Day day = new Day();
-        PlanetPositionCalculator.PlanetEvents p =
-                new PlanetPositionCalculator().events(PlanetCatalog.byName(body), obs);
-        pair(day, "H", p);
-        if (p.transit != null) day.events.add(new Event("T", p.transit.toOffsetDateTime()));
-        day.events.sort(Comparator.comparing(e -> e.time.toInstant()));
-        return day;
-    }
-
-    private static void pair(Day day, String kind, RiseSetTimes times) {
-        day.statuses.put(kind, times.getStatus().name());
-        if (times.getRise() != null) day.events.add(new Event(kind + "+", times.getRise().toOffsetDateTime()));
-        if (times.getSet() != null) day.events.add(new Event(kind + "-", times.getSet().toOffsetDateTime()));
     }
 }

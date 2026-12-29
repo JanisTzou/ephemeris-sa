@@ -7,3 +7,4 @@
 - [x] Phase 5: Publish numeric positions and sampling
 - [x] Phase 6: Deliver complete daily solar events
 - [x] Phase 7: Deliver complete daily Moon events
+- [x] Phase 8: Deliver daily planet events

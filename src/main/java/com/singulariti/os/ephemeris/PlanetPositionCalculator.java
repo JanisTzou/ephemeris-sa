@@ -18,16 +18,14 @@ package com.singulariti.os.ephemeris;
 
 import com.singulariti.os.ephemeris.domain.Location;
 import com.singulariti.os.ephemeris.domain.Coord3D;
-import com.singulariti.os.ephemeris.domain.Observatory;
+import com.singulariti.os.ephemeris.domain.DailyEvents;
 import com.singulariti.os.ephemeris.domain.Planet;
 import com.singulariti.os.ephemeris.domain.PlanetPosition;
-import com.singulariti.os.ephemeris.domain.RiseSetStatus;
-import com.singulariti.os.ephemeris.domain.RiseSetTimes;
-import com.singulariti.os.ephemeris.utils.DateTimeUtils;
 import com.singulariti.os.ephemeris.utils.MathUtils;
-import java.time.ZonedDateTime;
 import java.time.Duration;
 import java.time.Instant;
+import java.time.LocalDate;
+import java.util.Collections;
 import java.util.List;
 import java.util.Objects;
 
@@ -39,9 +37,13 @@ import static com.singulariti.os.ephemeris.utils.MathUtils.*;
  */
 public class PlanetPositionCalculator {
 
-    static Equatorial coordinates(Planet planet, SkyFrame frame) {
+    private static void requireTarget(Planet planet) {
         Objects.requireNonNull(planet, "planet");
         if (planet == Planet.EARTH) throw new IllegalArgumentException("Earth is the observer");
+    }
+
+    static Equatorial coordinates(Planet planet, SkyFrame frame) {
+        requireTarget(planet);
         double t = frame.centuries;
         Coord3D earth = helios(Planet.EARTH, t);
         double delay = 0;
@@ -106,56 +108,19 @@ public class PlanetPositionCalculator {
         return frame.equatorial(atan2d(y, x), atan2d(z, Math.hypot(x, y)), distance);
     }
 
-    static final class PlanetEvents extends RiseSetTimes {
-        final ZonedDateTime transit;
-
-        PlanetEvents(ZonedDateTime rise, ZonedDateTime transit, ZonedDateTime set, RiseSetStatus status) {
-            super(rise, set, status);
-            this.transit = transit;
-        }
-    }
-
-    PlanetEvents events(Planet planet, Observatory obs) {
-        ZonedDateTime dayStart = DateTimeUtils.observatoryDayStart(obs);
-        Observatory obsReset = obs.copy();
-        obsReset.setCurrentTime(dayStart.plusHours(12));
-
-        SkyFrame frame = new SkyFrame(obsReset.getCurrentTime().toInstant());
-        double lst = frame.apparentSiderealHours(-obs.getLongitude());
-        Equatorial radec = coordinates(planet, frame);
-
-        double dblRa = radec.raHours;
-        double dblDec = radec.decDegrees;
-        double UTplanet = 12.0 + dblRa - lst;
-        if (UTplanet < 0.0) {
-            UTplanet += 24.0;
-        }
-
-        if (UTplanet > 24.0) {
-            UTplanet -= 24.0;
-        }
-
-        // refraction correction 0.583
-        double cosLHA = (MathUtils.sind(-0.583) - MathUtils.sind(obs.getLatitude()) * MathUtils.sind(dblDec))
-                / (MathUtils.cosd(obs.getLatitude()) * MathUtils.cosd(dblDec));
-
-        ZonedDateTime rise = null;
-        ZonedDateTime transit = DateTimeUtils.timeAtHour(dayStart, UTplanet);
-        ZonedDateTime set = null;
-        RiseSetStatus riseSetStatus = RiseSetStatus.NORMAL;
-
-        if (cosLHA > 1.0) {
-            riseSetStatus = RiseSetStatus.ALWAYS_BELOW_HORIZON;
-        } else if (cosLHA < -1.0) {
-            riseSetStatus = RiseSetStatus.ALWAYS_ABOVE_HORIZON;
-        } else {
-            // Print rise/set times allowing for not today.
-            double lha = MathUtils.acosd(cosLHA) / 15.04107;
-            rise = DateTimeUtils.timeAtHour(dayStart, UTplanet - lha);
-            set = DateTimeUtils.timeAtHour(dayStart, UTplanet + lha);
-        }
-
-        return new PlanetEvents(rise, transit, set, riseSetStatus);
+    public DailyEvents events(Location location, LocalDate date, Planet planet) {
+        Objects.requireNonNull(location, "location");
+        Objects.requireNonNull(date, "date");
+        requireTarget(planet);
+        return CrossingSearch.day(date, location.getZone(),
+                Collections.singletonMap(DailyEvents.Threshold.HORIZON, instant -> {
+                    SkyFrame frame = new SkyFrame(instant);
+                    return coordinates(planet, frame).horizontal(frame, location).altitudeDegrees + 0.583;
+                }), instant -> {
+                    SkyFrame frame = new SkyFrame(instant);
+                    // Sine crosses upward at upper transit and downward at lower transit.
+                    return sind(rev(coordinates(planet, frame).hourAngleDegrees(frame, location)));
+                });
     }
 
     public PlanetPosition position(Location location, Instant instant, Planet planet) {

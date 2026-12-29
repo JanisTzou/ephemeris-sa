@@ -16,85 +16,61 @@
  */
 package com.singulariti.os.ephemeris;
 
-import com.singulariti.os.ephemeris.domain.Observatory;
-import com.singulariti.os.ephemeris.domain.Place;
+import com.singulariti.os.ephemeris.domain.DailyEvents;
+import com.singulariti.os.ephemeris.domain.DailyEvents.Period;
+import com.singulariti.os.ephemeris.domain.Location;
 import com.singulariti.os.ephemeris.domain.Planet;
-import com.singulariti.os.ephemeris.PlanetPositionCalculator.PlanetEvents;
-import com.singulariti.os.ephemeris.domain.Pole;
 import com.singulariti.os.ephemeris.domain.RiseSetStatus;
-import com.singulariti.os.ephemeris.utils.PlanetCatalog;
+import java.time.LocalDate;
 import java.time.ZoneId;
-import java.time.ZonedDateTime;
-import java.util.TimeZone;
+import java.util.Arrays;
+import java.util.stream.Collectors;
 import org.junit.Test;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertNull;
-import static org.junit.Assert.assertTrue;
+import static com.singulariti.os.ephemeris.domain.DailyEvents.Kind.*;
+import static com.singulariti.os.ephemeris.domain.DailyEvents.Threshold.HORIZON;
+import static org.junit.Assert.*;
 
 public class PlanetPositionCalculatorTest {
-
     private final PlanetPositionCalculator calculator = new PlanetPositionCalculator();
-    private final Planet mars = PlanetCatalog.byName("Mars");
-    private final Planet mercury = PlanetCatalog.byName("Mercury");
-    private final Planet uranus = PlanetCatalog.byName("Uranus");
+    private final Location hassan = new Location(13.0068, 76.0996, ZoneId.of("Asia/Kolkata"));
+    private final Location longyearbyen = new Location(78.2232, 15.6469, ZoneId.of("Europe/Oslo"));
+    private final LocalDate date = LocalDate.of(2017, 11, 7);
 
     @Test
     public void normalRiseTransitSet() {
-        ZonedDateTime time = ZonedDateTime.of(2017, 11, 7, 0, 0, 0, 0, ZoneId.of("UTC"));
-        Observatory obs = hassanObservatory(time);
-
-        PlanetEvents position = calculator.events(mars, obs);
-
-        assertEquals(RiseSetStatus.NORMAL, position.getStatus());
-        assertNotNull(position.getRise());
-        assertNotNull(position.transit);
-        assertNotNull(position.getSet());
-        assertEquals(ZoneId.of("Asia/Kolkata"), position.getRise().getZone());
-        assertEquals(ZoneId.of("Asia/Kolkata"), position.transit.getZone());
-        assertEquals(ZoneId.of("Asia/Kolkata"), position.getSet().getZone());
-        assertTrue(position.getRise().isBefore(position.transit));
-        assertTrue(position.transit.isBefore(position.getSet()));
+        DailyEvents day = calculator.events(hassan, date, Planet.MARS);
+        Period period = day.getPeriods().get(0);
+        assertEquals("Location zone", hassan.getZone(), day.getZone());
+        assertEquals("Horizon crossings", RiseSetStatus.NORMAL, period.getStatuses().get(HORIZON));
+        assertEquals("Only upper meridian passage", Arrays.asList(UPWARD, UPPER_TRANSIT, DOWNWARD),
+                period.getEvents().stream().map(DailyEvents.Event::getKind).collect(Collectors.toList()));
     }
 
     @Test
-    public void planetPositionReportsAlwaysBelowHorizonWithoutRiseOrSet() {
-        ZonedDateTime time = ZonedDateTime.of(2017, 11, 7, 0, 0, 0, 0, ZoneId.of("UTC"));
-        Observatory obs = longyearbyenObservatory(time);
+    public void transitDoesNotChangePolarStates() {
+        checkPolar(Planet.MERCURY, date, RiseSetStatus.ALWAYS_BELOW_HORIZON);
+        checkPolar(Planet.URANUS, LocalDate.of(2020, 6, 21), RiseSetStatus.ALWAYS_ABOVE_HORIZON);
+    }
 
-        PlanetEvents position = calculator.events(mercury, obs);
-
-        assertEquals(RiseSetStatus.ALWAYS_BELOW_HORIZON, position.getStatus());
-        assertNull(position.getRise());
-        assertNotNull(position.transit);
-        assertNull(position.getSet());
-        assertEquals(ZoneId.of("Europe/Oslo"), position.transit.getZone());
+    private void checkPolar(Planet planet, LocalDate date, RiseSetStatus status) {
+        DailyEvents day = calculator.events(longyearbyen, date, planet);
+        assertEquals("Polar zone", longyearbyen.getZone(), day.getZone());
+        Period period = day.getPeriods().get(0);
+        assertEquals("All-day state for " + planet, status, period.getStatuses().get(HORIZON));
+        assertEquals("No horizon crossings for " + planet, 1, period.getEvents().size());
+        DailyEvents.Event event = period.getEvents().get(0);
+        assertEquals("Upper passage for " + planet, UPPER_TRANSIT, event.getKind());
+        assertFalse("No transit threshold", event.getThreshold().isPresent());
     }
 
     @Test
-    public void planetPositionReportsAlwaysAboveHorizonWithoutRiseOrSet() {
-        ZonedDateTime time = ZonedDateTime.of(2020, 6, 21, 12, 0, 0, 0, ZoneId.of("UTC"));
-        Observatory obs = longyearbyenObservatory(time);
-
-        PlanetEvents position = calculator.events(uranus, obs);
-
-        assertEquals(RiseSetStatus.ALWAYS_ABOVE_HORIZON, position.getStatus());
-        assertNull(position.getRise());
-        assertNotNull(position.transit);
-        assertNull(position.getSet());
-        assertEquals(ZoneId.of("Europe/Oslo"), position.transit.getZone());
-    }
-
-    private Observatory hassanObservatory(ZonedDateTime time) {
-        Place place = new Place("Hassan", 13.0068, Pole.NORTH, 76.0996, Pole.EAST,
-                TimeZone.getTimeZone("Asia/Kolkata"), "", "");
-        return new Observatory(place, time);
-    }
-
-    private Observatory longyearbyenObservatory(ZonedDateTime time) {
-        Place place = new Place("Longyearbyen", 78.2232, Pole.NORTH, 15.6469, Pole.EAST,
-                TimeZone.getTimeZone("Europe/Oslo"), "", "");
-        return new Observatory(place, time);
+    public void validateInputsEvenOnSkippedDates() {
+        Location apia = new Location(-13.8, -171.8, ZoneId.of("Pacific/Apia"));
+        LocalDate skip = LocalDate.of(2011, 12, 30);
+        assertThrows("location", NullPointerException.class, () -> calculator.events(null, date, Planet.MARS));
+        assertThrows("date", NullPointerException.class, () -> calculator.events(hassan, null, Planet.MARS));
+        assertThrows("planet", NullPointerException.class, () -> calculator.events(apia, skip, null));
+        assertThrows("Earth", IllegalArgumentException.class, () -> calculator.events(apia, skip, Planet.EARTH));
     }
 }

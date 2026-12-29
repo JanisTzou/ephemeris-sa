@@ -10,11 +10,12 @@ import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 
 public final class DailyEvents {
     public enum Status { PRESENT, SKIPPED_DATE }
     public enum Threshold { HORIZON, CIVIL, NAUTICAL, ASTRONOMICAL }
-    public enum Kind { UPWARD, DOWNWARD }
+    public enum Kind { UPWARD, DOWNWARD, UPPER_TRANSIT }
 
     private final LocalDate date;
     private final ZoneId zone;
@@ -79,6 +80,7 @@ public final class DailyEvents {
                 if (event.instant.isBefore(start) || !event.instant.isBefore(end)) {
                     throw new IllegalArgumentException("Event outside period");
                 }
+                if (event.kind == Kind.UPPER_TRANSIT) continue;
                 boolean rising = event.kind == Kind.UPWARD;
                 Boolean before = state.put(event.threshold, rising);
                 if (before == null || before == rising) {
@@ -125,14 +127,25 @@ public final class DailyEvents {
             this.instant = Objects.requireNonNull(instant);
             this.threshold = Objects.requireNonNull(threshold);
             this.kind = Objects.requireNonNull(kind);
+            if (kind == Kind.UPPER_TRANSIT) throw new IllegalArgumentException("Transit has no threshold");
+        }
+
+        private Event(Instant instant) {
+            this.instant = Objects.requireNonNull(instant);
+            this.threshold = null;
+            this.kind = Kind.UPPER_TRANSIT;
+        }
+
+        public static Event upperTransit(Instant instant) {
+            return new Event(instant);
         }
 
         public Instant getInstant() {
             return instant;
         }
 
-        public Threshold getThreshold() {
-            return threshold;
+        public Optional<Threshold> getThreshold() {
+            return Optional.ofNullable(threshold);
         }
 
         public Kind getKind() {

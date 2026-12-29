@@ -12,7 +12,6 @@ import java.util.Arrays;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.TreeSet;
 import org.junit.Test;
 
 import static com.singulariti.os.ephemeris.ReferenceChecks.*;
@@ -37,7 +36,7 @@ public class AstronomyReferenceTest {
         for (String[] p : rows("positions")) position(p, sites.get(p[2]));
         for (String[] d : rows("days")) day(d, sites.get(d[2]));
         for (String[] sample : rows("sampling")) samples(sample, sites.get(sample[1]));
-        verifyDiscrepancies();
+        assertTrue("Reference mismatches " + check.errors, check.errors.isEmpty());
     }
 
     private void catalog(String[] expected) {
@@ -124,11 +123,6 @@ public class AstronomyReferenceTest {
         }
     }
 
-    static final class Day {
-        final List<Event> events = new ArrayList<>();
-        final Map<String, String> statuses = new HashMap<>();
-    }
-
     private void day(String[] d, String[] site) {
         String id = d[0];
         LocalDate date = LocalDate.parse(d[3]);
@@ -146,23 +140,8 @@ public class AstronomyReferenceTest {
             verifyDay(id, date, zone, d[4], new MoonPositionCalculator().events(location(site, zone), date));
             return;
         }
-        if (d[4].equals("SKIPPED_DATE")) {
-            assertNotEquals(id + " cannot be supplied by observation instant",
-                    date, date.atStartOfDay(zone).toLocalDate());
-            check.errors.put(id + ".skipped", "No skipped day result");
-            return;
-        }
-        Day actual = LegacyReference.day(d[1], site, date);
-        check.events(id, eventsOf(d[4]), actual.events);
-        if (d[4].contains(";")) {
-            check.errors.put(id + ".splitStatus", "No per-period statuses");
-        } else {
-            for (String state : d[4].split("\\|")[1].split(",")) {
-                String threshold = state.substring(0, 1);
-                check.exact(id + "." + threshold + ".status", state.substring(2), actual.statuses.get(threshold));
-            }
-        }
-        check.errors.put(id + ".periods", "No period bounds or initial states");
+        Planet planet = PlanetCatalog.byName(d[1]);
+        verifyDay(id, date, zone, d[4], new PlanetPositionCalculator().events(location(site, zone), date, planet));
     }
 
     private void verifySolarStates(String id, Location location, DailyEvents.Period p) {
@@ -178,7 +157,7 @@ public class AstronomyReferenceTest {
                 above.forEach((threshold, state) -> check.exact(id + "." + midpoint + "." + threshold,
                         altitude > limit("Sun." + threshold.name().charAt(0)), state));
             }
-            if (event != null) above.put(event.getThreshold(), event.getKind() == DailyEvents.Kind.UPWARD);
+            if (event != null) above.put(event.getThreshold().get(), event.getKind() == DailyEvents.Kind.UPWARD);
             from = to;
         }
     }
@@ -212,7 +191,12 @@ public class AstronomyReferenceTest {
                 Instant time = event.getInstant();
                 assertTrue(key + " outside period " + time,
                         !time.isBefore(period.getStart()) && time.isBefore(period.getEnd()));
-                DailyEvents.Threshold threshold = event.getThreshold();
+                if (event.getKind() == DailyEvents.Kind.UPPER_TRANSIT) {
+                    assertFalse(key + " transit has no threshold", event.getThreshold().isPresent());
+                    events.add(new Event("T", time.atZone(zone).toOffsetDateTime()));
+                    continue;
+                }
+                DailyEvents.Threshold threshold = event.getThreshold().get();
                 boolean rising = event.getKind() == DailyEvents.Kind.UPWARD;
                 check.exact(key + "." + threshold + ".before." + time, !rising, above.put(threshold, rising));
                 String kind = threshold.name().substring(0, 1) + (rising ? "+" : "-");
@@ -263,26 +247,5 @@ public class AstronomyReferenceTest {
             case "Mars": return new PlanetPositionCalculator().sample(location, start, end, step, Planet.MARS);
             default: return new StarPositionCalculator().sample(location, start, end, step, LegacyReference.star(body));
         }
-    }
-
-    private void verifyDiscrepancies() throws Exception {
-        TreeSet<String> known = new TreeSet<>();
-        if (System.getenv("REFERENCE_STRICT") == null) {
-            for (String[] row : rows("legacy")) {
-                assertTrue("Missing owner or reason for " + row[0], row[2].matches("[3-8]") && !row[3].isEmpty());
-                for (String field : row[1].split(",")) {
-                    assertTrue("Duplicate discrepancy " + row[0] + "." + field, known.add(row[0] + "." + field));
-                }
-            }
-        }
-        List<String> unexpected = new ArrayList<>();
-        check.errors.forEach((key, detail) -> {
-            if (!known.remove(key)) {
-                System.out.println(key + "\t" + detail);
-                unexpected.add(key);
-            }
-        });
-        assertTrue("Unexpected failures " + unexpected + ", unexpected passes " + known,
-                unexpected.isEmpty() && known.isEmpty());
     }
 }
