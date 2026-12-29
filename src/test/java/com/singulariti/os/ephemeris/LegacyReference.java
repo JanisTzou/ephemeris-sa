@@ -26,9 +26,10 @@ final class LegacyReference {
         String[] parts = input.split(",");
         switch (quantity) {
             case "SEX": return FormatUtils.parseCol(input);
+            case "JD": return DateTimeUtils.julianDate(Instant.parse(input));
             case "LMST":
                 String[] site = sites.get(parts[0]);
-                return DateTimeUtils.local_sidereal(observer(site, Instant.parse(parts[1]), ZoneId.of(site[3])));
+                return DateTimeUtils.localMeanSiderealHours(Instant.parse(parts[1]), parseDouble(site[2]));
             case "ALT":
             case "AZ":
             case "AZ_ABSENT":
@@ -39,7 +40,6 @@ final class LegacyReference {
                 Observatory obs = observer(sites.get("prague"), Instant.parse(input), ZoneOffset.UTC);
                 SunPositionCalculator sun = new SunPositionCalculator();
                 switch (quantity) {
-                    case "JD": return DateTimeUtils.jd(obs);
                     case "EOT": return sun.EoT(obs, PlanetCatalog.byName("Earth"));
                     case "dpsi": return sun.nutation(obs).get(0) / 3600;
                     case "deps": return sun.nutation(obs).get(1) / 3600;

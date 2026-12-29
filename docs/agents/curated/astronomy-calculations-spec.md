@@ -27,6 +27,18 @@ They do not certify a particular implementation.
   [equation of time](https://aa.usno.navy.mil/faq/sun_approx) around zero
   so the RA wrap does not add a day.
 
+## Civil dates and samples
+
+A date owns every instant that maps to it under the supplied zone rules.
+Each maximal continuous period includes its start and excludes its end.
+An offset change alone keeps a period intact, even on a 23- or 25-hour day.
+A rollback across midnight can split the date, as in
+[Casey](https://data.iana.org/time-zones/tzdb/antarctica).
+A skipped date has zero periods.
+
+Sampling advances by elapsed duration, including through clock changes.
+Include both endpoints once, shortening only the last step when needed.
+
 ## Events
 
 Use the [USNO definitions](https://aa.usno.navy.mil/faq/RST_defs) for an
@@ -39,12 +51,8 @@ unobstructed level horizon. The exact constants and units are in
 | Moon | Center crosses horizontal parallax minus angular semidiameter minus standard refraction. Recompute both angles from distance using the [Earth equatorial radius](https://ssd.jpl.nasa.gov/planets/phys_par.html) and [Moon mean radius](https://ssd.jpl.nasa.gov/sats/phys_par/). |
 | Planet | Retain the library's fixed horizon convention. Upper transit occurs at hour angle zero, independent of elevation or horizon crossings. |
 
-A crossing changes side. A touch does not. Each uninterrupted interval
-of the requested civil date includes its start and excludes its end.
-Determine state just before each start independently. A clock rollback
-can temporarily give time to a different date, as in
-[Casey](https://data.iana.org/time-zones/tzdb/antarctica). Keep repeated
-events and their original offsets. A skipped date has no interval.
+A crossing changes side. A touch does not. Determine state just before
+each period independently. Keep repeated events and their original offsets.
 
 The reference target spans local dates 2000–2050. A finite sample cannot
 certify every instant or location. Terrain, actual weather and future
